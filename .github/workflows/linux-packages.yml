@@ -90,7 +90,7 @@ jobs:
           echo "Package version: $VERSION"
 
       - name: Build Java modules and CLI uber JAR
-        run: bash mvnw -B -q -DskipTests package
+        run: bash .github/scripts/mvnw-retry.sh -B -q -DskipTests package
 
       - name: Install musl target
         run: |
