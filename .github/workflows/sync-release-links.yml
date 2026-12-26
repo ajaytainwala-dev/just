@@ -1,10 +1,11 @@
 name: Sync release links
 
-# Keeps website/public/latest-release.json aligned with the newest GitHub Release
-# so download buttons stay current even if the live API is rate-limited.
+# Keeps website/public/latest-release.json and website/index.html softwareVersion
+# aligned with the newest GitHub Release so download buttons stay current even if
+# the live API is rate-limited.
 on:
   release:
-    types: [published, edited]
+    types: [published, edited, deleted]
   workflow_run:
     workflows: [Release]
     types: [completed]
@@ -87,26 +88,26 @@ jobs:
 
           const downloads = {
             windows: {
-              "windows-gui": pick([/^Desk-Setup-.*\.exe$/i]),
-              "windows-cli": pick([/^desk-cli-setup-windows\.ps1$/i]),
-              "portable-zip": pick([/^desk-portable-windows\.zip$/i, /^desk-portable\.zip$/i]),
-              native: pick([/^desk-native-windows(\.exe)?$/i]),
-              tui: pick([/^desk-tui-windows(\.exe)?$/i]),
+              "windows-gui": pick([/^JUST-Setup-.*\.exe$/i, /^Desk-Setup-.*\.exe$/i]),
+              "windows-cli": pick([/^just-cli-setup-windows\.ps1$/i, /^desk-cli-setup-windows\.ps1$/i]),
+              "portable-zip": pick([/^just-portable-windows\.zip$/i, /^desk-portable-windows\.zip$/i, /^just-portable\.zip$/i, /^desk-portable\.zip$/i]),
+              native: pick([/^just-native-windows(\.exe)?$/i, /^desk-native-windows(\.exe)?$/i]),
+              tui: pick([/^just-tui-windows(\.exe)?$/i, /^desk-tui-windows(\.exe)?$/i]),
             },
             macos: {
-              "cli-setup": pick([/^desk-cli-setup\.sh$/i]),
-              // Only a real macOS portable — never the Linux desk-portable.zip alias
-              "portable-zip": pick([/^desk-portable-macos\.zip$/i]),
-              native: pick([/^desk-native-macos$/i]),
-              tui: pick([/^desk-tui-macos$/i]),
+              "cli-setup": pick([/^just-cli-setup\.sh$/i, /^desk-cli-setup\.sh$/i]),
+              // Only a real macOS portable — never the Linux portable.zip alias
+              "portable-zip": pick([/^just-portable-macos\.zip$/i, /^desk-portable-macos\.zip$/i]),
+              native: pick([/^just-native-macos$/i, /^desk-native-macos$/i]),
+              tui: pick([/^just-tui-macos$/i, /^desk-tui-macos$/i]),
             },
             linux: {
-              "cli-setup": pick([/^desk-cli-setup\.sh$/i]),
-              "linux-deb": pick([/^desk-.*-linux-amd64\.deb$/i, /\.deb$/i]),
-              "linux-rpm": pick([/^desk-.*-linux-x86_64\.rpm$/i, /\.rpm$/i]),
-              "portable-zip": pick([/^desk-portable-linux\.zip$/i, /^desk-portable\.zip$/i]),
-              native: pick([/^desk-native-linux$/i]),
-              tui: pick([/^desk-tui-linux$/i]),
+              "cli-setup": pick([/^just-cli-setup\.sh$/i, /^desk-cli-setup\.sh$/i]),
+              "linux-deb": pick([/^just-.*-linux-amd64\.deb$/i, /^desk-.*-linux-amd64\.deb$/i, /\.deb$/i]),
+              "linux-rpm": pick([/^just-.*-linux-x86_64\.rpm$/i, /^desk-.*-linux-x86_64\.rpm$/i, /\.rpm$/i]),
+              "portable-zip": pick([/^just-portable-linux\.zip$/i, /^desk-portable-linux\.zip$/i, /^just-portable\.zip$/i, /^desk-portable\.zip$/i]),
+              native: pick([/^just-native-linux$/i, /^desk-native-linux$/i]),
+              tui: pick([/^just-tui-linux$/i, /^desk-tui-linux$/i]),
             },
           };
 
@@ -132,6 +133,21 @@ jobs:
             JSON.stringify(out, null, 2) + "\n",
           );
           console.log(`Wrote latest-release.json for ${out.tag} (${assets.length} assets)`);
+
+          // Keep JSON-LD softwareVersion in website/index.html synced with the latest tag.
+          const indexPath = "website/index.html";
+          const version = String(raw.tag_name || "").replace(/^v/, "");
+          if (version && fs.existsSync(indexPath)) {
+            const html = fs.readFileSync(indexPath, "utf8");
+            const updatedHtml = html.replace(
+              /"softwareVersion":\s*"[^"]*"/,
+              `"softwareVersion": "${version}"`,
+            );
+            if (updatedHtml !== html) {
+              fs.writeFileSync(indexPath, updatedHtml);
+              console.log(`Updated softwareVersion in ${indexPath} to ${version}`);
+            }
+          }
           NODE
 
       - name: Commit updated release links
@@ -139,7 +155,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add website/public/latest-release.json
+          git add website/public/latest-release.json website/index.html
           if git diff --staged --quiet; then
             echo "No release-link changes to commit."
             exit 0

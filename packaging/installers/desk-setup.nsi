@@ -5,16 +5,16 @@
 ;   desk.exe (optional), portable\ (optional), LICENSE, README.txt
 
 !ifndef DESK_VERSION
-  !define DESK_VERSION "0.1.0"
+  !define DESK_VERSION "1.0.0"
 !endif
 !ifndef DESK_INPUT
   !define DESK_INPUT "..\..\dist\installer-input"
 !endif
 !ifndef OUTFILE
-  !define OUTFILE "..\..\dist\Desk-Setup-${DESK_VERSION}.exe"
+  !define OUTFILE "..\..\dist\JUST-Setup-${DESK_VERSION}.exe"
 !endif
 
-Name "Desk ${DESK_VERSION}"
+Name "JUST ${DESK_VERSION}"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\Desk"
 InstallDirRegKey HKCU "Software\Desk" "InstallDir"
@@ -160,26 +160,29 @@ Section "Desk application" SecApp
   WriteRegStr HKCU "Software\Desk" "InstallDir" "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Desk" "DisplayName" "Desk"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Desk" "DisplayName" "JUST"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Desk" "DisplayVersion" "${DESK_VERSION}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Desk" "Publisher" "Desk"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Desk" "Publisher" "JUST"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Desk" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Desk" "InstallLocation" "$INSTDIR"
 SectionEnd
 
 Section "Start Menu shortcut" SecStart
-  CreateDirectory "$SMPROGRAMS\Desk"
-  CreateShortCut "$SMPROGRAMS\Desk\Desk.lnk" "$INSTDIR\bin\desk.cmd"
-  CreateShortCut "$SMPROGRAMS\Desk\Uninstall Desk.lnk" "$INSTDIR\Uninstall.exe"
+  CreateDirectory "$SMPROGRAMS\JUST"
+  CreateShortCut "$SMPROGRAMS\JUST\JUST.lnk" "$INSTDIR\bin\just.cmd"
+  CreateShortCut "$SMPROGRAMS\JUST\Uninstall JUST.lnk" "$INSTDIR\Uninstall.exe"
 SectionEnd
 
-Section "Add Desk to user PATH" SecPath
+Section "Add JUST to user PATH" SecPath
   Call AddToUserPath
 SectionEnd
 
 Section "Uninstall"
   Call un.RemoveFromUserPath
 
+  Delete "$SMPROGRAMS\JUST\JUST.lnk"
+  Delete "$SMPROGRAMS\JUST\Uninstall JUST.lnk"
+  RMDir "$SMPROGRAMS\JUST"
   Delete "$SMPROGRAMS\Desk\Desk.lnk"
   Delete "$SMPROGRAMS\Desk\Uninstall Desk.lnk"
   RMDir "$SMPROGRAMS\Desk"
@@ -188,6 +191,7 @@ Section "Uninstall"
   Delete "$INSTDIR\desk.exe"
   Delete "$INSTDIR\README.txt"
   Delete "$INSTDIR\LICENSE"
+  Delete "$INSTDIR\bin\just.cmd"
   Delete "$INSTDIR\bin\desk.cmd"
   RMDir /r "$INSTDIR\portable"
   RMDir "$INSTDIR\bin"
@@ -197,9 +201,9 @@ Section "Uninstall"
   DeleteRegKey HKCU "Software\Desk"
 SectionEnd
 
-LangString DESC_SecApp ${LANG_ENGLISH} "Desk application files and uninstaller."
+LangString DESC_SecApp ${LANG_ENGLISH} "JUST application files and uninstaller."
 LangString DESC_SecStart ${LANG_ENGLISH} "Create shortcuts under the Start Menu."
-LangString DESC_SecPath ${LANG_ENGLISH} "Append Desk\bin to your user PATH so desk works in new terminals."
+LangString DESC_SecPath ${LANG_ENGLISH} "Append bin to your user PATH so just works in new terminals."
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecApp} $(DESC_SecApp)

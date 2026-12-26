@@ -125,14 +125,14 @@ jobs:
           # Copy the entire portable distribution into /usr/share/desk
           cp -a dist/desk-portable/. dist/stage/usr/share/desk/
 
-          # Create a /usr/bin/desk wrapper that calls the portable launcher.
-          # (printf instead of a heredoc: heredoc body lines cannot be indented
-          # inside the YAML block scalar, which previously broke this workflow.)
+          # Create /usr/bin/just and /usr/bin/desk wrappers calling the portable launcher.
+          printf '%s\n' '#!/bin/sh' 'exec /usr/share/desk/bin/desk "$@"' > dist/stage/usr/bin/just
           printf '%s\n' '#!/bin/sh' 'exec /usr/share/desk/bin/desk "$@"' > dist/stage/usr/bin/desk
-          chmod +x dist/stage/usr/bin/desk
+          chmod +x dist/stage/usr/bin/just dist/stage/usr/bin/desk
 
           # Make sure the portable launcher is executable.
           chmod +x dist/stage/usr/share/desk/bin/desk
+          chmod +x dist/stage/usr/share/desk/bin/just 2>/dev/null || true
           chmod +x dist/stage/usr/share/desk/bin/desk-tui 2>/dev/null || true
 
           find dist/stage -type f | sort
@@ -140,42 +140,44 @@ jobs:
       - name: Build .deb package
         run: |
           fpm -s dir -t deb \
-            -n desk \
+            -n just \
             -v "${{ steps.version.outputs.version }}" \
-            -m "Desk Team <desk@ajaytainwala.dev>" \
-            --description "Desk — a lightweight cross-platform Java development workbench (TUI editor, CLI, formatter, build orchestration)" \
+            -m "Ajay Tainwala <https://ajaytainwala.dev>" \
+            --description "JUST (Java Utility Suite & TUI) — a lightweight cross-platform Java development workbench (TUI editor, CLI, formatter, multi-file compile/run)" \
             --license MIT \
-            --url "https://github.com/ajaytainwala-dev/desk" \
+            --url "https://github.com/ajaytainwala-dev/just" \
             --category development \
             -C dist/stage \
+            usr/bin/just \
             usr/bin/desk \
             usr/share/desk
 
       - name: Build .rpm package
         run: |
           fpm -s dir -t rpm \
-            -n desk \
+            -n just \
             -v "${{ steps.version.outputs.version }}" \
-            -m "Desk Team <desk@ajaytainwala.dev>" \
-            --description "Desk — a lightweight cross-platform Java development workbench (TUI editor, CLI, formatter, build orchestration)" \
+            -m "Ajay Tainwala <https://ajaytainwala.dev>" \
+            --description "JUST (Java Utility Suite & TUI) — a lightweight cross-platform Java development workbench (TUI editor, CLI, formatter, multi-file compile/run)" \
             --license MIT \
-            --url "https://github.com/ajaytainwala-dev/desk" \
+            --url "https://github.com/ajaytainwala-dev/just" \
             --category "Development/Tools" \
             -C dist/stage \
+            usr/bin/just \
             usr/bin/desk \
             usr/share/desk
 
       - name: Rename packages with platform and version
         run: |
           mkdir -p dist/packages
-          cp desk_*_amd64.deb dist/packages/desk-${{ steps.version.outputs.version }}-linux-amd64.deb
-          cp desk-*.x86_64.rpm dist/packages/desk-${{ steps.version.outputs.version }}-linux-x86_64.rpm
+          cp just_*_amd64.deb dist/packages/just-${{ steps.version.outputs.version }}-linux-amd64.deb
+          cp just-*.x86_64.rpm dist/packages/just-${{ steps.version.outputs.version }}-linux-x86_64.rpm
           ls -lh dist/packages/
 
       - name: Upload .deb and .rpm artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: desk-linux-packages
+          name: just-linux-packages
           path: dist/packages/*
           if-no-files-found: error
           retention-days: 90

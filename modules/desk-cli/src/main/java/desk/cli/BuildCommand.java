@@ -35,7 +35,7 @@ public final class BuildCommand implements Command {
   public CommandResult execute(String[] args) {
     if (args.length > 0 && ("--help".equals(args[0]) || "-h".equals(args[0]))) {
       System.out.println("""
-          Usage: desk build [compile|clean|test|package]
+          Usage: just build [compile|clean|test|package]
 
           Detects the build system for the current workspace and orchestrates it.
           """);

@@ -34,7 +34,7 @@ public final class DebugCommand implements Command {
     if (args.length == 0 || "help".equals(args[0]) || "--help".equals(args[0])) {
       System.out.println("""
           Usage:
-            desk debug run --main <Class> --bp <line> [--src File.java] [--classpath dir]
+            just debug run --main <Class> --bp <line> [--src File.java] [--classpath dir]
           
           Backend: JDK jdk.jdi (real JVM). External DESK_JAVA_DAP adapters are discoverable
           but launch is JDI-first until a third-party adapter is end-to-end validated.
@@ -42,7 +42,7 @@ public final class DebugCommand implements Command {
       return CommandResult.success();
     }
     if (!"run".equals(args[0])) {
-      return CommandResult.failure(1, "Unknown debug subcommand. Try: desk debug run …");
+      return CommandResult.failure(1, "Unknown debug subcommand. Try: just debug run …");
     }
     String main = null;
     int bp = -1;

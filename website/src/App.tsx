@@ -42,7 +42,7 @@ const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: "Who created JUST?",
-    a: "JUST (Java Utility Suite & TUI) was created by Ajay Tainwala, a software engineer at Google. Visit https://ajaytainwala.dev to learn more about his work.",
+    a: "JUST (Java Utility Suite & TUI) was created by Ajay Tainwala. Visit https://ajaytainwala.dev to learn more about his work.",
   },
   {
     q: "Is JUST free?",
@@ -171,10 +171,14 @@ function installSnippet(
   release: LatestRelease | null,
 ): string {
   if (platform === "windows") {
+    const cli = resolveDownload(release, "windows-cli", "windows");
+    const url = cli ? latestAssetUrl(cli.name) : latestAssetUrl("just-cli-setup-windows.ps1");
     return `# PowerShell — CLI setup from latest release
-irm ${latestAssetUrl("desk-cli-setup-windows.ps1")} | iex`;
+irm ${url} | iex`;
   }
   if (platform === "linux") {
+    const cli = resolveDownload(release, "cli-setup", "linux");
+    const url = cli ? latestAssetUrl(cli.name) : latestAssetUrl("just-cli-setup.sh");
     const deb = resolveDownload(release, "linux-deb", "linux");
     const rpm = resolveDownload(release, "linux-rpm", "linux");
     const debLine = deb
@@ -184,16 +188,19 @@ irm ${latestAssetUrl("desk-cli-setup-windows.ps1")} | iex`;
       ? `\n\n# Fedora / RHEL (.rpm)\nsudo dnf install ${rpm.url}`
       : "";
     return `# curl | bash — installs JUST CLI for your architecture
-curl -fsSL ${latestAssetUrl("desk-cli-setup.sh")} | bash${debLine}${rpmLine}`;
+curl -fsSL ${url} | bash${debLine}${rpmLine}`;
   }
+  const cli = resolveDownload(release, "cli-setup", "macos");
+  const url = cli ? latestAssetUrl(cli.name) : latestAssetUrl("just-cli-setup.sh");
   return `# curl | bash — installs JUST CLI for your architecture
-curl -fsSL ${latestAssetUrl("desk-cli-setup.sh")} | bash`;
+curl -fsSL ${url} | bash`;
 }
 
 export default function App() {
   const reduceMotion = useReducedMotion();
   const [platform, setPlatform] = useState<PlatformId>("linux");
   const [docsTab, setDocsTab] = useState<DocsTab>("quickstart");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [release, setRelease] = useState<LatestRelease | null>(null);
   const [releaseError, setReleaseError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -201,6 +208,22 @@ export default function App() {
   useEffect(() => {
     setPlatform(detectPlatform());
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 720) setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const ac = new AbortController();
@@ -237,9 +260,9 @@ export default function App() {
     const tui = resolveDownload(release, "tui", platform);
     if (tui) return tui.url;
     if (platform === "windows") {
-      return latestAssetUrl("desk-cli-setup-windows.ps1");
+      return latestAssetUrl("just-cli-setup-windows.ps1");
     }
-    return latestAssetUrl("desk-cli-setup.sh");
+    return latestAssetUrl("just-cli-setup.sh");
   }, [platform, release]);
 
   const fade = reduceMotion
@@ -250,6 +273,8 @@ export default function App() {
         transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
       };
 
+  const closeMenu = () => setMenuOpen(false);
+
   return (
     <div className="site">
       <div className="atmosphere" aria-hidden="true">
@@ -258,16 +283,48 @@ export default function App() {
       </div>
 
       <header className="nav">
-        <a className="nav__mark" href="#top" title="Java Utility Suite & TUI">
+        <a
+          className="nav__mark"
+          href="#top"
+          title="Java Utility Suite & TUI"
+          onClick={closeMenu}
+        >
           JUST
         </a>
-        <nav className="nav__links" aria-label="Primary">
-          <a href="#features">Features</a>
-          <a href="#docs">Docs</a>
-          <a href="#downloads">Downloads</a>
-          <a href="#faq">FAQ</a>
-          <a href="#about">About</a>
-          <a className="nav__cta" href="#downloads">
+        <div className="nav__mobile-actions">
+          <a className="nav__cta nav__cta--mobile" href="#downloads" onClick={closeMenu}>
+            Get JUST
+          </a>
+          <button
+            type="button"
+            className="nav__toggle"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            aria-controls="primary-nav"
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            )}
+          </button>
+        </div>
+        <nav
+          id="primary-nav"
+          className={`nav__links${menuOpen ? " is-open" : ""}`}
+          aria-label="Primary"
+        >
+          <a href="#features" onClick={closeMenu}>Features</a>
+          <a href="#docs" onClick={closeMenu}>Docs</a>
+          <a href="#downloads" onClick={closeMenu}>Downloads</a>
+          <a href="#faq" onClick={closeMenu}>FAQ</a>
+          <a href="#about" onClick={closeMenu}>About</a>
+          <a className="nav__cta nav__cta--desktop" href="#downloads" onClick={closeMenu}>
             Get JUST
           </a>
         </nav>
@@ -695,13 +752,9 @@ just test`}
               <h2 className="creator-card__name" id="about-heading">
                 {AUTHOR_NAME}
               </h2>
-              <span className="creator-card__role">
-                Software Engineer @ Google
-              </span>
               <p className="creator-card__bio">
                 JUST (Java Utility Suite &amp; TUI) is created and maintained by{" "}
-                <strong>{AUTHOR_NAME}</strong>, a software engineer at{" "}
-                <strong>Google</strong>. Built out of a passion for fast,
+                <strong>{AUTHOR_NAME}</strong>. Built out of a passion for fast,
                 minimal developer tools, accurate code formatting, and focused
                 terminal workflows.
               </p>
@@ -737,7 +790,6 @@ just test`}
             <a href={AUTHOR_URL} rel="author me noopener noreferrer" target="_blank">
               {AUTHOR_NAME}
             </a>
-            {" · Google"}
           </div>
         </div>
         <div>
@@ -747,9 +799,9 @@ just test`}
           {" · "}
           <a href={releasesPageUrl()}>Releases</a>
           {" · "}
-          <a href="/llms.txt">llms.txt</a>
+          <a href="./llms.txt">llms.txt</a>
           {" · "}
-          <a href="/llms-full.txt">llms-full.txt</a>
+          <a href="./llms-full.txt">llms-full.txt</a>
         </div>
       </footer>
     </div>

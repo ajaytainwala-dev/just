@@ -70,7 +70,7 @@ public class FmtCommand implements Command {
 
     if (fileIndex >= args.length) {
       System.err.println("error: no file specified.");
-      System.err.println("       Usage: desk fmt [--check] <file>");
+      System.err.println("       Usage: just fmt [--check] <file>");
       return CommandResult.failure(2, "no file specified");
     }
 

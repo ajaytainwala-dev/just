@@ -38,7 +38,7 @@ public final class TestCommand implements Command {
         watch = true;
       }
       if ("--help".equals(arg) || "-h".equals(arg)) {
-        System.out.println("Usage: desk test [--watch]");
+        System.out.println("Usage: just test [--watch]");
         return CommandResult.success();
       }
     }
@@ -47,7 +47,7 @@ public final class TestCommand implements Command {
           .orElseGet(() -> Path.of("").toAbsolutePath().normalize());
       if (watch) {
         return CommandResult.failure(1,
-            "desk test --watch is not implemented yet. Omit --watch to run tests once.");
+            "just test --watch is not implemented yet. Omit --watch to run tests once.");
       }
       Path jdk = JdkSelector.current(root).map(j -> j.home()).orElse(null);
       BuildResult result = BuildService.execute(

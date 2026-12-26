@@ -85,7 +85,7 @@ public final class Main {
 
     if (!registry.has(commandName)) {
       System.err.println("error: unknown command '" + commandName + "'.");
-      System.err.println("       Run 'desk --help' or 'desk help' for available commands.");
+      System.err.println("       Run 'just --help' or 'just help' for available commands.");
       LOG.warn("unknown command invoked: {}", commandName);
       return 1;
     }

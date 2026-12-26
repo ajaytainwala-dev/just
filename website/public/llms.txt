@@ -33,11 +33,11 @@ Linux (CLI setup + `.deb` / `.rpm` + portable zip + TUI binary).
 ## Install
 
 - Website downloads: https://just.ajaytainwala.dev/#downloads
-- Windows PowerShell: `irm https://github.com/ajaytainwala-dev/just/releases/latest/download/desk-cli-setup-windows.ps1 | iex`
-- macOS / Linux: `curl -fsSL https://github.com/ajaytainwala-dev/just/releases/latest/download/desk-cli-setup.sh | bash`
+- Windows PowerShell: `irm https://github.com/ajaytainwala-dev/just/releases/latest/download/just-cli-setup-windows.ps1 | iex`
+- macOS / Linux: `curl -fsSL https://github.com/ajaytainwala-dev/just/releases/latest/download/just-cli-setup.sh | bash`
 
 ## Author
 
-Created by Ajay Tainwala, Software Engineer at Google.
+Created by Ajay Tainwala.
 Website: https://ajaytainwala.dev
 GitHub: https://github.com/ajaytainwala-dev

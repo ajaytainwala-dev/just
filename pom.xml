@@ -14,13 +14,13 @@
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
 
-  <name>Desk</name>
+  <name>JUST</name>
   <description>
-    A lightweight, cross-platform, terminal-native Java developer toolkit.
-    Combines a terminal editor, Java source formatter, syntax-highlighting
-    engine, source analysis, compilation/execution integration, and a CLI.
+    JUST (Java Utility Suite &amp; TUI) — a lightweight, cross-platform, terminal-native
+    Java developer toolkit combining a Rust TUI editor, Java source formatter,
+    syntax-highlighting engine, source analysis, compilation/execution integration, and a CLI.
   </description>
-  <url>https://desk.ajaytainwala.dev</url>
+  <url>https://just.ajaytainwala.dev</url>
 
   <licenses>
     <license>
@@ -32,15 +32,15 @@
 
   <developers>
     <developer>
-      <name>Desk Maintainers</name>
-      <organization>Desk Project</organization>
+      <name>Ajay Tainwala</name>
+      <url>https://ajaytainwala.dev</url>
     </developer>
   </developers>
 
   <scm>
-    <connection>scm:git:https://github.com/ajaytainwala-dev/desk.git</connection>
-    <developerConnection>scm:git:https://github.com/ajaytainwala-dev/desk.git</developerConnection>
-    <url>https://github.com/ajaytainwala-dev/desk</url>
+    <connection>scm:git:https://github.com/ajaytainwala-dev/just.git</connection>
+    <developerConnection>scm:git:https://github.com/ajaytainwala-dev/just.git</developerConnection>
+    <url>https://github.com/ajaytainwala-dev/just</url>
     <tag>HEAD</tag>
   </scm>
 

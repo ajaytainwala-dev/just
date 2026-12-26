@@ -1,27 +1,34 @@
-# Desk CLI setup for Windows (PowerShell).
-# Downloads the latest release and installs desk onto the user PATH.
+# JUST (Java Utility Suite & TUI) CLI setup for Windows (PowerShell).
+# Downloads the latest release and installs `just` (and a `desk` alias) onto the user PATH.
 #
 # Usage:
-#   irm https://github.com/ajaytainwala-dev/desk/releases/latest/download/desk-cli-setup-windows.ps1 | iex
-#   .\desk-cli-setup-windows.ps1
+#   irm https://github.com/ajaytainwala-dev/just/releases/latest/download/just-cli-setup-windows.ps1 | iex
+#   .\just-cli-setup-windows.ps1
 [CmdletBinding()]
 param(
   [string]$InstallDir = (Join-Path $env:LOCALAPPDATA "Desk\bin"),
-  [string]$Repo = "ajaytainwala-dev/desk"
+  [string]$Repo = "ajaytainwala-dev/just"
 )
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "=== Desk CLI setup (Windows) ===" -ForegroundColor Cyan
+Write-Host "=== JUST CLI setup (Windows) ===" -ForegroundColor Cyan
 
 $api = "https://api.github.com/repos/$Repo/releases/latest"
 Write-Host "Resolving latest release…"
 $release = Invoke-RestMethod -Headers @{ Accept = "application/vnd.github+json" } -Uri $api
 $tag = $release.tag_name
+$ver = $tag.TrimStart('v')
 Write-Host "Latest release: $tag"
 
+$shareRoot = Join-Path $env:LOCALAPPDATA "Desk"
+$portableRoot = Join-Path $shareRoot "portable"
+$tuiDest = Join-Path $InstallDir "desk-tui.exe"
+$destExe = Join-Path $InstallDir "just.exe"
+$destDeskExe = Join-Path $InstallDir "desk.exe"
+
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-$tmp = Join-Path $env:TEMP ("desk-setup-" + [guid]::NewGuid().ToString("n"))
+$tmp = Join-Path $env:TEMP ("just-setup-" + [guid]::NewGuid().ToString("n"))
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 
 function Try-Download([string]$name) {
@@ -37,10 +44,16 @@ function Try-Download([string]$name) {
 
 $assetPath = $null
 foreach ($name in @(
+  "just-portable-windows.zip",
   "desk-portable-windows.zip",
+  "just-portable.zip",
   "desk-portable.zip",
-  "Desk-Setup-$($tag.TrimStart('v')).exe",
+  "JUST-Setup-$ver.exe",
+  "Desk-Setup-$ver.exe",
+  "just.exe",
   "desk.exe",
+  "just-native-windows.exe",
+  "desk-native-windows.exe",
   "desk-native-windows-latest",
   "desk-native-windows-latest.exe"
 )) {
@@ -53,74 +66,81 @@ if (-not $assetPath) {
   throw "No matching release asset found for Windows. See https://github.com/$Repo/releases/tag/$tag"
 }
 
-$destExe = Join-Path $InstallDir "desk.exe"
-$portableRoot = Join-Path $env:LOCALAPPDATA "Desk\portable"
-
 if ($assetPath -like "*.zip") {
   $extract = Join-Path $tmp "extract"
   Expand-Archive -Path $assetPath -DestinationPath $extract -Force
-  $launcher = Get-ChildItem -Path $extract -Recurse -Filter "desk.cmd" | Select-Object -First 1
-  $exe = Get-ChildItem -Path $extract -Recurse -Filter "desk.exe" | Where-Object {
-    $_.Name -eq "desk.exe"
+  $launcher = Get-ChildItem -Path $extract -Recurse -Include "just.cmd", "desk.cmd" | Select-Object -First 1
+  $exe = Get-ChildItem -Path $extract -Recurse -Filter "*.exe" | Where-Object {
+    $_.Name -eq "just.exe" -or $_.Name -eq "desk.exe"
   } | Select-Object -First 1
   if ($exe -and (Test-Path (Join-Path $exe.Directory.FullName "..\runtime\bin\java.exe"))) {
-    # Native-looking layout that still has a portable runtime sibling — treat as portable.
     $srcRoot = Split-Path $exe.Directory.FullName -Parent
     if (Test-Path $portableRoot) { Remove-Item $portableRoot -Recurse -Force }
     Copy-Item $srcRoot $portableRoot -Recurse -Force
   } elseif ($launcher) {
-    # Portable jlink layout — keep under LocalAppData\Desk\portable
     if (Test-Path $portableRoot) { Remove-Item $portableRoot -Recurse -Force }
     $srcRoot = Split-Path (Split-Path $launcher.FullName -Parent) -Parent
     Copy-Item $srcRoot $portableRoot -Recurse -Force
   } elseif ($exe) {
     Copy-Item $exe.FullName $destExe -Force
+    Copy-Item $exe.FullName $destDeskExe -Force
   } else {
-    throw "Zip did not contain desk.exe or desk.cmd"
+    throw "Zip did not contain just.cmd, desk.cmd, just.exe, or desk.exe"
   }
 
   if (Test-Path $portableRoot) {
-    # Ensure a TUI binary is present next to the portable launcher.
     $bundledTui = Get-ChildItem -Path (Join-Path $portableRoot "bin") -Filter "desk-tui*" -ErrorAction SilentlyContinue |
       Select-Object -First 1
     if (-not $bundledTui) {
-      $tuiAsset = Try-Download "desk-tui-windows.exe"
-      if ($tuiAsset) {
-        Copy-Item $tuiAsset (Join-Path $portableRoot "bin\desk-tui.exe") -Force
-      } else {
-        Write-Warning "desk-tui-windows.exe not available — TUI launch may fail until it is installed."
+      foreach ($tuiName in @("just-tui-windows.exe", "desk-tui-windows.exe")) {
+        $tuiAsset = Try-Download $tuiName
+        if ($tuiAsset) {
+          Copy-Item $tuiAsset (Join-Path $portableRoot "bin\desk-tui.exe") -Force
+          $bundledTui = Get-Item (Join-Path $portableRoot "bin\desk-tui.exe")
+          break
+        }
+      }
+      if (-not $bundledTui) {
+        Write-Warning "TUI binary not available — TUI launch may fail until it is installed."
       }
     }
     $tuiPath = Join-Path $portableRoot "bin\desk-tui.exe"
-    @"
+    $portableCmd = Join-Path $portableRoot "bin\desk.cmd"
+    if (Test-Path (Join-Path $portableRoot "bin\just.cmd")) {
+      $portableCmd = Join-Path $portableRoot "bin\just.cmd"
+    }
+    foreach ($wrapperName in @("just.cmd", "desk.cmd")) {
+      @"
 @echo off
 setlocal
 if not defined DESK_TUI if exist "$tuiPath" set "DESK_TUI=$tuiPath"
-"%~dp0..\portable\bin\desk.cmd" %*
-"@ | Set-Content -Encoding ASCII (Join-Path $InstallDir "desk.cmd")
-    $destExe = Join-Path $InstallDir "desk.cmd"
-  }
-  if ($bundledTui) {
-    New-Item -ItemType Directory -Force -Path (Split-Path $tuiDest -Parent) | Out-Null
-    Copy-Item $bundledTui.FullName $tuiDest -Force
-    if (Test-Path (Join-Path $shareRoot "portable\bin")) {
-      Copy-Item $bundledTui.FullName (Join-Path $shareRoot "portable\bin\desk-tui.exe") -Force
+"$portableCmd" %*
+"@ | Set-Content -Encoding ASCII (Join-Path $InstallDir $wrapperName)
     }
-    Write-Host "Installed TUI: $tuiDest"
+    $destExe = Join-Path $InstallDir "just.cmd"
+    if ($bundledTui) {
+      Copy-Item $bundledTui.FullName $tuiDest -Force
+      Write-Host "Installed TUI: $tuiDest"
+    }
   }
-} elseif ($assetPath -like "*.exe" -and (Split-Path $assetPath -Leaf) -like "Desk-Setup*") {
+} elseif ($assetPath -like "*.exe" -and ((Split-Path $assetPath -Leaf) -like "JUST-Setup*" -or (Split-Path $assetPath -Leaf) -like "Desk-Setup*")) {
   Write-Host "Launching GUI installer…"
   Start-Process -FilePath $assetPath -Wait
   Write-Host "GUI installer finished."
   exit 0
 } else {
   Copy-Item $assetPath $destExe -Force
+  Copy-Item $assetPath $destDeskExe -Force
 }
 
 # Fetch standalone TUI when the portable zip did not already include it.
 if (-not (Test-Path $tuiDest)) {
-  Write-Host "Trying desk-tui-windows.exe…"
-  $tuiPath = Try-Download "desk-tui-windows.exe"
+  $tuiPath = $null
+  foreach ($tuiName in @("just-tui-windows.exe", "desk-tui-windows.exe")) {
+    Write-Host "Trying $tuiName…"
+    $tuiPath = Try-Download $tuiName
+    if ($tuiPath) { break }
+  }
   if ($tuiPath) {
     New-Item -ItemType Directory -Force -Path (Split-Path $tuiDest -Parent) | Out-Null
     Copy-Item $tuiPath $tuiDest -Force
@@ -129,7 +149,7 @@ if (-not (Test-Path $tuiDest)) {
     }
     Write-Host "Installed TUI: $tuiDest"
   } else {
-    Write-Host "Warning: desk-tui-windows.exe not found — interactive 'desk' needs DESK_TUI." -ForegroundColor Yellow
+    Write-Host "Warning: TUI binary not found — interactive 'just' needs DESK_TUI." -ForegroundColor Yellow
   }
 }
 
@@ -145,6 +165,6 @@ if ($parts -notcontains $InstallDir) {
 }
 
 Write-Host ""
-Write-Host "Installed: $destExe" -ForegroundColor Green
-Write-Host "Open a new terminal, then run: desk version"
+Write-Host "Installed: $destExe (alias: desk)" -ForegroundColor Green
+Write-Host "Open a new terminal, then run: just version"
 Write-Host "Done."

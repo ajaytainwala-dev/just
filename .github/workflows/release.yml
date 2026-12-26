@@ -67,11 +67,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            asset: desk-native-linux
+            asset: just-native-linux
           - os: windows-latest
-            asset: desk-native-windows.exe
+            asset: just-native-windows.exe
           - os: macos-latest
-            asset: desk-native-macos
+            asset: just-native-macos
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
@@ -155,7 +155,7 @@ jobs:
           path: dist/tui
       - name: Build jlink portable distribution (with TUI)
         run: |
-          TUI=$(find dist/tui -type f \( -name 'desk-tui-*' -o -name desk -o -name desk.exe \) | head -1)
+          TUI=$(find dist/tui -type f \( -name 'just-tui-*' -o -name 'desk-tui-*' -o -name desk -o -name desk.exe \) | head -1)
           if [ -z "$TUI" ]; then
             echo "Error: TUI binary missing for ${{ matrix.platform }}" >&2
             ls -laR dist/tui || true
@@ -166,17 +166,17 @@ jobs:
       - name: Zip portable distribution
         run: |
           chmod +x packaging/installers/build-portable-zip.sh
-          DESK_ZIP_PLATFORM=${{ matrix.platform }} bash packaging/installers/build-portable-zip.sh \
+          DESK_ZIP_PLATFORM=just-${{ matrix.platform }} bash packaging/installers/build-portable-zip.sh \
             dist/desk-portable \
-            dist/desk-portable-${{ matrix.platform }}.zip
+            dist/just-portable-${{ matrix.platform }}.zip
           if [ "${{ matrix.platform }}" = "linux" ]; then
-            cp dist/desk-portable-linux.zip dist/desk-portable.zip
+            cp dist/just-portable-linux.zip dist/just-portable.zip
           fi
       - name: Upload portable zips
         uses: actions/upload-artifact@v4
         with:
           name: desk-portable-${{ matrix.platform }}
-          path: dist/desk-portable-*.zip
+          path: dist/just-portable-*.zip
           if-no-files-found: error
           retention-days: 90
 
@@ -191,13 +191,13 @@ jobs:
           # (Ubuntu 20.04+, Debian 11+, Alpine, ...). Building on ubuntu-latest
           # against glibc produced binaries that failed on older distros.
           - os: ubuntu-latest
-            asset: desk-tui-linux
+            asset: just-tui-linux
             target: x86_64-unknown-linux-musl
           - os: windows-latest
-            asset: desk-tui-windows.exe
+            asset: just-tui-windows.exe
             target: ''
           - os: macos-latest
-            asset: desk-tui-macos
+            asset: just-tui-macos
             target: ''
     runs-on: ${{ matrix.os }}
     steps:
@@ -292,7 +292,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $zip = "dist/desk-portable-windows.zip"
+          $zip = "dist/just-portable-windows.zip"
           if (Test-Path $zip) { Remove-Item $zip -Force }
           # Windows runners do not ship Info-ZIP; use tar's zip writer instead.
           tar -a -cf $zip -C dist desk-portable
@@ -315,8 +315,8 @@ jobs:
         with:
           name: desk-windows-installers
           path: |
-            dist/Desk-Setup-*.exe
-            dist/desk-portable-windows.zip
+            dist/JUST-Setup-*.exe
+            dist/just-portable-windows.zip
           if-no-files-found: error
           retention-days: 90
 
@@ -334,7 +334,7 @@ jobs:
           path: dist/portable
       - name: Unpack portable distribution
         run: |
-          unzip -q dist/portable/desk-portable-linux.zip -d dist/portable
+          unzip -q dist/portable/just-portable-linux.zip -d dist/portable
           test -x dist/portable/desk-portable/bin/desk
           test -x dist/portable/desk-portable/bin/desk-tui
       - name: Install fpm (package builder)
@@ -347,34 +347,38 @@ jobs:
           rm -rf dist/stage
           mkdir -p dist/stage/usr/bin dist/stage/usr/share/desk
           cp -a dist/portable/desk-portable/. dist/stage/usr/share/desk/
+          printf '%s\n' '#!/bin/sh' 'exec /usr/share/desk/bin/desk "$@"' > dist/stage/usr/bin/just
           printf '%s\n' '#!/bin/sh' 'exec /usr/share/desk/bin/desk "$@"' > dist/stage/usr/bin/desk
-          chmod +x dist/stage/usr/bin/desk
+          chmod +x dist/stage/usr/bin/just dist/stage/usr/bin/desk
           chmod +x dist/stage/usr/share/desk/bin/desk
+          chmod +x dist/stage/usr/share/desk/bin/just 2>/dev/null || true
           chmod +x dist/stage/usr/share/desk/bin/desk-tui
       - name: Build .deb and .rpm packages
         env:
           VERSION: ${{ needs.validate.outputs.version }}
         run: |
           fpm -s dir -t deb \
-            -n desk \
+            -n just \
             -v "$VERSION" \
-            -m "Desk Team <desk@ajaytainwala.dev>" \
-            --description "Desk — a lightweight cross-platform Java development workbench (TUI editor, CLI, formatter, build orchestration)" \
+            -m "Ajay Tainwala <https://ajaytainwala.dev>" \
+            --description "JUST (Java Utility Suite & TUI) — a lightweight cross-platform Java development workbench (TUI editor, CLI, formatter, multi-file compile/run)" \
             --license MIT \
             --url "https://github.com/${{ github.repository }}" \
             --category development \
             -C dist/stage \
+            usr/bin/just \
             usr/bin/desk \
             usr/share/desk
           fpm -s dir -t rpm \
-            -n desk \
+            -n just \
             -v "$VERSION" \
-            -m "Desk Team <desk@ajaytainwala.dev>" \
-            --description "Desk — a lightweight cross-platform Java development workbench (TUI editor, CLI, formatter, build orchestration)" \
+            -m "Ajay Tainwala <https://ajaytainwala.dev>" \
+            --description "JUST (Java Utility Suite & TUI) — a lightweight cross-platform Java development workbench (TUI editor, CLI, formatter, multi-file compile/run)" \
             --license MIT \
             --url "https://github.com/${{ github.repository }}" \
             --category "Development/Tools" \
             -C dist/stage \
+            usr/bin/just \
             usr/bin/desk \
             usr/share/desk
       - name: Stage package assets
@@ -382,13 +386,13 @@ jobs:
           VERSION: ${{ needs.validate.outputs.version }}
         run: |
           mkdir -p dist/upload
-          cp "desk_${VERSION}_amd64.deb" "dist/upload/desk-${VERSION}-linux-amd64.deb"
-          cp "desk-${VERSION}-1.x86_64.rpm" "dist/upload/desk-${VERSION}-linux-x86_64.rpm"
+          cp "just_${VERSION}_amd64.deb" "dist/upload/just-${VERSION}-linux-amd64.deb"
+          cp "just-${VERSION}-1.x86_64.rpm" "dist/upload/just-${VERSION}-linux-x86_64.rpm"
           ls -lh dist/upload/
       - name: Upload Linux packages
         uses: actions/upload-artifact@v4
         with:
-          name: desk-linux-packages
+          name: just-linux-packages
           path: dist/upload/*
           if-no-files-found: error
           retention-days: 90
@@ -403,9 +407,12 @@ jobs:
       - name: Stage setup scripts with stable names
         run: |
           mkdir -p dist/cli-setup
+          cp packaging/installers/desk-cli-setup.sh dist/cli-setup/just-cli-setup.sh
+          cp packaging/installers/desk-cli-setup-windows.ps1 dist/cli-setup/just-cli-setup-windows.ps1
+          # Compatibility aliases for existing links
           cp packaging/installers/desk-cli-setup.sh dist/cli-setup/desk-cli-setup.sh
           cp packaging/installers/desk-cli-setup-windows.ps1 dist/cli-setup/desk-cli-setup-windows.ps1
-          chmod +x dist/cli-setup/desk-cli-setup.sh
+          chmod +x dist/cli-setup/just-cli-setup.sh dist/cli-setup/desk-cli-setup.sh
       - name: Upload CLI setup scripts
         uses: actions/upload-artifact@v4
         with:
@@ -488,45 +495,53 @@ jobs:
 
           NOTES_FILE=$(mktemp)
           cat > "$NOTES_FILE" <<EOF
-          ## Downloads
+          ## JUST — Java Utility Suite & TUI (${TAG})
 
-          Website buttons always resolve **this latest release**.
+          Website buttons always resolve **this latest release** at [just.ajaytainwala.dev](https://just.ajaytainwala.dev/#downloads).
+
+          ### Highlights
+          - Rebranded to **JUST (Java Utility Suite & TUI)** with \`just\` CLI command (plus \`desk\` compatibility alias)
+          - Multi-file Java compile/run with \`-cp\`, auto-detected \`lib/\` JARs, \`--jvm-args\`, and program args
+          - Improved token-based Java formatter and smooth pane scrolling
+          - Updated documentation and auto-synced website downloads
+
+          ### Downloads
 
           | Asset | Use |
           |-------|-----|
-          | \`Desk-Setup-*.exe\` | Windows GUI installer |
-          | \`desk-cli-setup-windows.ps1\` | Windows CLI setup |
-          | \`desk-cli-setup.sh\` | macOS / Linux CLI setup |
-          | \`desk-portable-*.zip\` | Portable zip (unzip & run) |
-          | \`desk-tui-*\` | Desk TUI editor (Rust) binary |
-          | \`desk-*-linux-amd64.deb\` | Debian/Ubuntu package (apt/dpkg) |
-          | \`desk-*-linux-x86_64.rpm\` | Fedora/RHEL/openSUSE package (dnf/rpm) |
-          | \`desk-native-*\` | GraalVM native binary (when available) |
+          | \`JUST-Setup-*.exe\` | Windows GUI installer |
+          | \`just-cli-setup-windows.ps1\` | Windows CLI setup |
+          | \`just-cli-setup.sh\` | macOS / Linux CLI setup |
+          | \`just-portable-*.zip\` | Portable zip (unzip & run) |
+          | \`just-tui-*\` | JUST TUI editor (Rust) binary |
+          | \`just-*-linux-amd64.deb\` | Debian/Ubuntu package (apt/dpkg) |
+          | \`just-*-linux-x86_64.rpm\` | Fedora/RHEL/openSUSE package (dnf/rpm) |
+          | \`just-native-*\` | GraalVM native binary (when available) |
 
           ### Quick install
 
           \`\`\`bash
-          curl -fsSL https://github.com/${{ github.repository }}/releases/latest/download/desk-cli-setup.sh | bash
+          curl -fsSL https://github.com/${{ github.repository }}/releases/latest/download/just-cli-setup.sh | bash
           \`\`\`
 
           \`\`\`powershell
-          irm https://github.com/${{ github.repository }}/releases/latest/download/desk-cli-setup-windows.ps1 | iex
+          irm https://github.com/${{ github.repository }}/releases/latest/download/just-cli-setup-windows.ps1 | iex
           \`\`\`
 
-          Desk is open source — contributions welcome.
+          JUST is open source (MIT License) — created by [Ajay Tainwala](https://ajaytainwala.dev).
           EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists — uploading assets (clobber)."
             gh release upload "$TAG" "${ALL_FILES[@]}" --clobber
             gh release edit "$TAG" \
-              --title "Desk ${TAG}" \
+              --title "JUST ${TAG}" \
               --notes-file "$NOTES_FILE" \
               --latest
           else
             echo "Creating release $TAG with ${#ASSETS[@]} assets..."
             gh release create "$TAG" "${ALL_FILES[@]}" \
-              --title "Desk ${TAG}" \
+              --title "JUST ${TAG}" \
               --target "${{ github.sha }}" \
               --notes-file "$NOTES_FILE" \
               --latest

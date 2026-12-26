@@ -5,7 +5,7 @@ cross-platform Java development workbench combining a fast Rust terminal UI edit
 (built with Ratatui and Crossterm) with a Java CLI toolkit.
 
 - Official Website: https://just.ajaytainwala.dev/
-- Creator: Ajay Tainwala (Software Engineer at Google) — https://ajaytainwala.dev
+- Creator: Ajay Tainwala — https://ajaytainwala.dev
 - Source Repository: https://github.com/ajaytainwala-dev/just
 - Latest Releases: https://github.com/ajaytainwala-dev/just/releases/latest
 - License: MIT
@@ -13,14 +13,14 @@ cross-platform Java development workbench combining a fast Rust terminal UI edit
 ## Core Capabilities
 
 1. **Terminal UI Editor (TUI)**
-   - Multi-tab editing with Vim-inspired modal shortcuts (Normal, Insert, Visual, Command) and standard `Ctrl+S`/`Ctrl+F`/`Ctrl+Z`/`Ctrl+C`/`Ctrl+V` bindings.
+   - Multi-tab editing with instant typing mode and standard `Ctrl+S`/`Ctrl+F`/`Ctrl+Z`/`Ctrl+C`/`Ctrl+V` bindings.
    - Smooth independent mouse-wheel scrolling across editor, explorer, and terminal/output panes.
    - Built-in file explorer with folder creation (`n` new file, `N`/`m` new folder, `r` rename, `d`/`Delete` delete, plus `:mkdir <name>`).
    - Syntax highlighting, bracket matching, find & replace, fuzzy file finder, and document outline.
 
 2. **Java Formatter**
    - Token-based Java source formatter handling keywords, primitive types (`int`, `double`, `boolean`, etc.), contextual keywords (`var`, `record`, `sealed`), generics, wildcard imports, unary/binary operators, `for` loop headers, line comments, block comments, and annotations.
-   - Accessible via `F9`, `Shift+Alt+F`, the Edit menu, or `desk fmt <file>`.
+   - Accessible via `F9`, `Shift+Alt+F`, the Edit menu, or `just fmt <file>`.
 
 3. **Multi-File Compile & Run + Custom Arguments**
    - Pressing `F5` compiles all `.java` files in the current file's directory together and automatically detects `package` declarations.
@@ -30,7 +30,7 @@ cross-platform Java development workbench combining a fast Rust terminal UI edit
    - `:jvmargs <jvm flags>` passes custom JVM flags (e.g. `-Xmx512m -ea -Denv=dev`).
 
 4. **CLI Tooling**
-   - `just` / `desk` commands for formatting (`fmt`), syntax/compile checks (`check`), single- and multi-file builds (`compile`, `build`), test running (`test`), JDK discovery/switching (`java list`, `java use 25`), Git helpers (`git status`, `diff`, `commit`), and JDI/JDWP CLI debugging (`debug run`).
+   - `just` commands for formatting (`fmt`), syntax/compile checks (`check`), single- and multi-file builds (`compile`, `build`), test running (`test`), JDK discovery/switching (`java list`, `java use 25`), Git helpers (`git status`, `diff`, `commit`), and JDI/JDWP CLI debugging (`debug run`).
 
 ## Supported Platforms
 
@@ -40,6 +40,6 @@ cross-platform Java development workbench combining a fast Rust terminal UI edit
 
 ## About the Author
 
-JUST (Java Utility Suite & TUI) was created by **Ajay Tainwala**, a Software Engineer at **Google**.
+JUST (Java Utility Suite & TUI) was created by **Ajay Tainwala**.
 - Portfolio & Website: https://ajaytainwala.dev
 - GitHub: https://github.com/ajaytainwala-dev

@@ -25,7 +25,7 @@ public final class DoctorCommand implements Command {
 
   @Override
   public String description() {
-    return "Diagnose Desk, JDK, project, Git, and LSP setup.";
+    return "Diagnose JUST, JDK, project, Git, and LSP setup.";
   }
 
   @Override
@@ -33,7 +33,7 @@ public final class DoctorCommand implements Command {
     System.out.println("JUST (Java Utility Suite & TUI) doctor");
     System.out.println("===========");
     System.out.println(JavaVersionPolicy.supportMatrixMarkdown());
-    System.out.println("Desk runtime: " + System.getProperty("java.version")
+    System.out.println("JUST runtime: " + System.getProperty("java.version")
         + " @ " + System.getProperty("java.home"));
 
     Path root = WorkspaceStore.current().map(Workspace::root)

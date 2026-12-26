@@ -55,7 +55,7 @@ public final class JavaCommand implements Command {
         case "remove" -> remove(rest);
         case "policy" -> policy();
         default -> CommandResult.failure(1, "Unknown java subcommand: " + sub
-            + ". Try 'desk java' for help.");
+            + ". Try 'just java' for help.");
       };
     } catch (Exception e) {
       return CommandResult.failure(1, e.getMessage());
@@ -96,7 +96,7 @@ public final class JavaCommand implements Command {
 
   private CommandResult use(String[] args) {
     if (args.length == 0) {
-      return CommandResult.failure(1, "Usage: desk java use <version|path> [--user]");
+      return CommandResult.failure(1, "Usage: just java use <version|path> [--user]");
     }
     boolean user = false;
     String token = null;
@@ -108,7 +108,7 @@ public final class JavaCommand implements Command {
       }
     }
     if (token == null) {
-      return CommandResult.failure(1, "Usage: desk java use <version|path> [--user]");
+      return CommandResult.failure(1, "Usage: just java use <version|path> [--user]");
     }
     JdkInstallation selected;
     if (user) {
@@ -154,10 +154,10 @@ public final class JavaCommand implements Command {
   }
 
   private CommandResult doctor() {
-    System.out.println("Desk Java doctor");
+    System.out.println("JUST Java doctor");
     System.out.println("================");
     System.out.println(JavaVersionPolicy.supportMatrixMarkdown());
-    System.out.println("Desk runtime: " + System.getProperty("java.version")
+    System.out.println("JUST runtime: " + System.getProperty("java.version")
         + " @ " + System.getProperty("java.home"));
     Path root = WorkspaceStore.current().map(Workspace::root).orElse(cwd());
     System.out.println("Workspace: " + root);
@@ -170,7 +170,7 @@ public final class JavaCommand implements Command {
         j.isDevelopmentKit() && j.version().map(v -> v.matchesFeature(25)).orElse(false));
     if (!has25) {
       System.out.println("WARNING: Primary LTS Java 25 not found. "
-          + "Install Temurin 25 or run 'desk java install 25 --yes' when available.");
+          + "Install Temurin 25 or run 'just java install 25 --yes' when available.");
     } else {
       System.out.println("OK: Java 25 LTS JDK available.");
     }
@@ -181,15 +181,15 @@ public final class JavaCommand implements Command {
     System.out.println("JAVA_HOME=" + (javaHome != null ? javaHome : "(unset)"));
     System.out.println();
     System.out.println("Tips:");
-    System.out.println("  desk java list");
-    System.out.println("  desk java use 25");
-    System.out.println("  desk java use 27");
+    System.out.println("  just java list");
+    System.out.println("  just java use 25");
+    System.out.println("  just java use 27");
     return CommandResult.success();
   }
 
   private CommandResult install(String[] args) {
     if (args.length == 0) {
-      return CommandResult.failure(1, "Usage: desk java install <version> [--vendor temurin] [--yes] [--dry-run]");
+      return CommandResult.failure(1, "Usage: just java install <version> [--vendor temurin] [--yes] [--dry-run]");
     }
     int feature;
     try {
@@ -231,7 +231,7 @@ public final class JavaCommand implements Command {
 
   private CommandResult remove(String[] args) {
     if (args.length == 0) {
-      return CommandResult.failure(1, "Usage: desk java remove <managed-id|version>");
+      return CommandResult.failure(1, "Usage: just java remove <managed-id|version>");
     }
     boolean removed = JdkProvisioner.removeManaged(args[0]);
     System.out.println(removed ? "Removed managed JDK " + args[0]
@@ -240,14 +240,14 @@ public final class JavaCommand implements Command {
   }
 
   private CommandResult policy() {
-    System.out.println("Desk Java version policy");
+    System.out.println("JUST Java version policy");
     System.out.println(JavaVersionPolicy.supportMatrixMarkdown());
     return CommandResult.success();
   }
 
   private void printHelp() {
     System.out.println("""
-        Usage: desk java <subcommand>
+        Usage: just java <subcommand>
 
           list                 List discovered Java installations
           detect               Re-scan and list installations
@@ -262,10 +262,10 @@ public final class JavaCommand implements Command {
           policy               Print version support matrix
 
         Examples:
-          desk java use 25
-          desk java use 27
-          desk java use /path/to/jdk
-          desk java install 25 --dry-run
+          just java use 25
+          just java use 27
+          just java use /path/to/jdk
+          just java install 25 --dry-run
         """);
   }
 

@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Desk CLI setup for macOS / Linux.
-# Downloads the latest release assets and installs `desk` onto PATH.
+# JUST (Java Utility Suite & TUI) CLI setup for macOS / Linux.
+# Downloads the latest release assets and installs `just` (and a `desk` alias) onto PATH.
 #
 # Usage:
-#   curl -fsSL https://github.com/ajaytainwala-dev/desk/releases/latest/download/desk-cli-setup.sh | bash
-#   DESK_INSTALL_DIR="$HOME/bin" bash desk-cli-setup.sh
+#   curl -fsSL https://github.com/ajaytainwala-dev/just/releases/latest/download/just-cli-setup.sh | bash
+#   DESK_INSTALL_DIR="$HOME/bin" bash just-cli-setup.sh
 set -euo pipefail
 
-REPO="${DESK_REPO:-ajaytainwala-dev/desk}"
+REPO="${DESK_REPO:-ajaytainwala-dev/just}"
 INSTALL_DIR="${DESK_INSTALL_DIR:-$HOME/.local/bin}"
 SHARE_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/desk"
 API="https://api.github.com/repos/${REPO}/releases/latest"
 
-echo "=== Desk CLI setup ==="
+echo "=== JUST CLI setup ==="
 
 need() {
   command -v "$1" >/dev/null 2>&1 || {
@@ -58,61 +58,26 @@ fi
 echo "Latest release: $TAG"
 
 # Prefer platform-specific portable zip, then native binary names produced by CI.
-# Do NOT fall back to desk-portable.zip on macOS — that asset is the Linux jlink alias.
+# Do NOT fall back to portable.zip on macOS — that asset is the Linux jlink alias.
 CANDIDATES=(
+  "just-portable-${PLATFORM}.zip"
   "desk-portable-${PLATFORM}.zip"
+  "just-native-${PLATFORM}"
   "desk-native-${PLATFORM}"
 )
 if [ "$PLATFORM" = "linux" ]; then
-  CANDIDATES+=("desk-portable.zip" "desk")
+  CANDIDATES+=("just-portable.zip" "desk-portable.zip" "just" "desk")
 fi
 
 download_asset() {
   local name="$1"
   local url="https://github.com/${REPO}/releases/download/${TAG}/${name}"
-  if curl -fsI "$url" >/dev/null 2>&1; then
+  if curl -fsI -L "$url" >/dev/null 2>&1; then
     echo "Downloading $name…"
     curl -fL "$url" -o "$TMP/$name"
     return 0
   fi
   return 1
-}
-
-# Locate the portable distribution root inside an extracted zip.
-# Handles both flat layouts (bin/desk) and nested (desk-portable/bin/desk).
-find_portable_root() {
-  local extract_dir="$1"
-  local launcher
-  launcher="$(find "$extract_dir" -type f \( -name desk -o -name desk.cmd \) 2>/dev/null | head -1 || true)"
-  if [ -z "$launcher" ]; then
-    return 1
-  fi
-  local bin_dir root
-  bin_dir="$(cd "$(dirname "$launcher")" && pwd)"
-  root="$(cd "$bin_dir/.." && pwd)"
-  if [ -d "$root/runtime" ] || [ -d "$root/lib" ]; then
-    printf '%s\n' "$root"
-    return 0
-  fi
-  return 1
-}
-
-install_portable_root() {
-  local root="$1"
-  local portable="$SHARE_DIR/portable"
-  echo "Installing portable runtime to $portable…"
-  rm -rf "$portable"
-  mkdir -p "$SHARE_DIR"
-  cp -R "$root" "$portable"
-  # Ensure launcher is executable
-  chmod +x "$portable/bin/desk" 2>/dev/null || true
-  cat > "$INSTALL_DIR/desk" << EOF
-#!/bin/sh
-# Desk CLI wrapper — forwards to the portable jlink distribution.
-export DESK_TUI="\${DESK_TUI:-$SHARE_DIR/bin/desk-tui}"
-exec "$portable/bin/desk" "\$@"
-EOF
-  chmod +x "$INSTALL_DIR/desk"
 }
 
 ASSET=""
@@ -131,14 +96,14 @@ fi
 # Resolve the real portable root after unzip. Release zips nest under desk-portable/.
 find_portable_root() {
   local root="$1"
-  if [ -x "$root/bin/desk" ] && [ -d "$root/runtime" ]; then
+  if { [ -x "$root/bin/just" ] || [ -x "$root/bin/desk" ]; } && [ -d "$root/runtime" ]; then
     printf '%s\n' "$root"
     return 0
   fi
   local nested
-  for nested in "$root"/desk-portable "$root"/*/ ; do
+  for nested in "$root"/desk-portable "$root"/just-portable "$root"/*/ ; do
     [ -d "$nested" ] || continue
-    if [ -x "$nested/bin/desk" ] && [ -d "$nested/runtime" ]; then
+    if { [ -x "$nested/bin/just" ] || [ -x "$nested/bin/desk" ]; } && [ -d "$nested/runtime" ]; then
       printf '%s\n' "$nested"
       return 0
     fi
@@ -149,27 +114,30 @@ find_portable_root() {
 install_tui_into() {
   local dest_dir="$1"
   mkdir -p "$dest_dir"
-  local tui_asset="desk-tui-${PLATFORM}"
-  if download_asset "$tui_asset"; then
-    cp "$TMP/$tui_asset" "$dest_dir/desk-tui"
-    chmod +x "$dest_dir/desk-tui"
-    echo "Installed TUI: $dest_dir/desk-tui"
-    return 0
-  fi
-  echo "Warning: $tui_asset not available — TUI launch may be unavailable until it is installed." >&2
+  for tui_asset in "just-tui-${PLATFORM}" "desk-tui-${PLATFORM}"; do
+    if download_asset "$tui_asset"; then
+      cp "$TMP/$tui_asset" "$dest_dir/desk-tui"
+      chmod +x "$dest_dir/desk-tui"
+      echo "Installed TUI: $dest_dir/desk-tui"
+      return 0
+    fi
+  done
+  echo "Warning: TUI binary not available — TUI launch may be unavailable until it is installed." >&2
   return 1
 }
 
 write_path_wrapper() {
   local portable_bin="$1"
   local tui_bin="$2"
-  cat > "$INSTALL_DIR/desk" << EOF
+  for cmd_name in just desk; do
+    cat > "$INSTALL_DIR/$cmd_name" << EOF
 #!/bin/sh
-# Desk CLI wrapper installed by desk-cli-setup.sh
+# JUST CLI wrapper installed by just-cli-setup.sh
 export DESK_TUI="\${DESK_TUI:-$tui_bin}"
 exec "$portable_bin" "\$@"
 EOF
-  chmod +x "$INSTALL_DIR/desk"
+    chmod +x "$INSTALL_DIR/$cmd_name"
+  done
 }
 
 if [[ "$ASSET" == *.zip ]]; then
@@ -182,38 +150,46 @@ if [[ "$ASSET" == *.zip ]]; then
     rm -rf "$SHARE_ROOT/portable"
     mkdir -p "$SHARE_ROOT"
     cp -R "$PORTABLE_ROOT" "$SHARE_ROOT/portable"
-    install_tui_into "$SHARE_ROOT/portable/bin" || true
-    # Prefer bundled desk-tui; fall back to any existing path.
-    TUI_PATH="$SHARE_ROOT/portable/bin/desk-tui"
-    if [ ! -x "$TUI_PATH" ]; then
-      TUI_PATH="$SHARE_ROOT/portable/bin/desk-tui"
+    if [ ! -x "$SHARE_ROOT/portable/bin/desk-tui" ]; then
+      install_tui_into "$SHARE_ROOT/portable/bin" || true
     fi
-    write_path_wrapper "$SHARE_ROOT/portable/bin/desk" "$TUI_PATH"
-  elif [ -x "$TMP/extract/desk" ]; then
-    cp "$TMP/extract/desk" "$INSTALL_DIR/desk"
-    chmod +x "$INSTALL_DIR/desk"
+    TUI_PATH="$SHARE_ROOT/portable/bin/desk-tui"
+    PORTABLE_BIN="$SHARE_ROOT/portable/bin/desk"
+    if [ -x "$SHARE_ROOT/portable/bin/just" ]; then
+      PORTABLE_BIN="$SHARE_ROOT/portable/bin/just"
+    fi
+    chmod +x "$PORTABLE_BIN" 2>/dev/null || true
+    write_path_wrapper "$PORTABLE_BIN" "$TUI_PATH"
+  elif [ -x "$TMP/extract/just" ] || [ -x "$TMP/extract/desk" ]; then
+    SRC="$TMP/extract/just"
+    [ -x "$SRC" ] || SRC="$TMP/extract/desk"
+    cp "$SRC" "$INSTALL_DIR/just"
+    cp "$SRC" "$INSTALL_DIR/desk"
+    chmod +x "$INSTALL_DIR/just" "$INSTALL_DIR/desk"
   else
-    FOUND="$(find "$TMP/extract" -type f \( -name desk -o -name desk-tui \) | head -1 || true)"
+    FOUND="$(find "$TMP/extract" -type f \( -name just -o -name desk -o -name desk-tui -o -name just-tui \) | head -1 || true)"
     if [ -z "$FOUND" ]; then
-      echo "Error: zip did not contain a desk portable layout or binary" >&2
+      echo "Error: zip did not contain a JUST portable layout or binary" >&2
       exit 1
     fi
     # Only copy a standalone binary when it is not the Java shell launcher alone.
     if head -c 2 "$FOUND" | grep -q $'#!'; then
-      echo "Error: zip contained a launcher script without its runtime. Re-download desk-portable-${PLATFORM}.zip" >&2
+      echo "Error: zip contained a launcher script without its runtime. Re-download $ASSET" >&2
       exit 1
     fi
+    cp "$FOUND" "$INSTALL_DIR/just"
     cp "$FOUND" "$INSTALL_DIR/desk"
-    chmod +x "$INSTALL_DIR/desk"
+    chmod +x "$INSTALL_DIR/just" "$INSTALL_DIR/desk"
   fi
 else
-  # Standalone native / TUI asset — install as desk, and still try to fetch TUI name.
+  # Standalone native / TUI asset — install as just and desk, and still try to fetch TUI name.
+  cp "$TMP/$ASSET" "$INSTALL_DIR/just"
   cp "$TMP/$ASSET" "$INSTALL_DIR/desk"
-  chmod +x "$INSTALL_DIR/desk"
-  if [[ "$ASSET" == desk-tui-* ]]; then
-    cp "$INSTALL_DIR/desk" "$INSTALL_DIR/desk-tui"
+  chmod +x "$INSTALL_DIR/just" "$INSTALL_DIR/desk"
+  if [[ "$ASSET" == just-tui-* || "$ASSET" == desk-tui-* ]]; then
+    cp "$INSTALL_DIR/just" "$INSTALL_DIR/desk-tui"
     chmod +x "$INSTALL_DIR/desk-tui"
-    echo "Note: installed TUI-only binary. CLI commands need desk-portable-${PLATFORM}.zip." >&2
+    echo "Note: installed TUI-only binary. CLI commands need just-portable-${PLATFORM}.zip." >&2
   else
     install_tui_into "$INSTALL_DIR" || true
   fi
@@ -229,10 +205,10 @@ case ":$PATH:" in
 esac
 
 echo ""
-echo "Installed: $INSTALL_DIR/desk"
-if "$INSTALL_DIR/desk" version >/dev/null 2>&1; then
-  "$INSTALL_DIR/desk" version || true
+echo "Installed: $INSTALL_DIR/just (alias: $INSTALL_DIR/desk)"
+if "$INSTALL_DIR/just" version >/dev/null 2>&1; then
+  "$INSTALL_DIR/just" version || true
 else
-  echo "Warning: 'desk version' failed — check the install output above." >&2
+  echo "Warning: 'just version' failed — check the install output above." >&2
 fi
 echo "Done."

@@ -1,54 +1,57 @@
 # JUST — Java Utility Suite & TUI
 
-A lightweight, cross-platform Java development workbench: fast terminal UI editor (Rust), accurate Java formatter, multi-file compile/run with custom JVM & program args, intelligent Java tooling, workspace management, build orchestration, Git helpers, and a small CLI.
+A lightweight, cross-platform Java development workbench: fast terminal UI editor (Rust), accurate Java formatter, multi-file compile/run with custom `-cp`, JVM & program args, intelligent Java tooling, workspace management, build orchestration, Git helpers, and a small CLI.
 
 Website: [https://just.ajaytainwala.dev](https://just.ajaytainwala.dev)  
-Created by: [Ajay Tainwala](https://ajaytainwala.dev) (Google)
+Created by: [Ajay Tainwala](https://ajaytainwala.dev)
 
 ## Two modes
 
 **Interactive TUI (default)** — run with no arguments:
 
 ```bash
-desk
-desk .
-desk open /path/to/project
+just
+just .
+just open /path/to/project
 ```
 
 **CLI commands:**
 
 ```bash
-desk java list
-desk java use 25
-desk new my-app --template maven
-desk build
-desk test
-desk fmt Main.java
-desk check Main.java
-desk git status
-desk debug run --main Demo --bp 12
+just java list
+just java use 25
+just new my-app --template maven
+just compile -cp "lib/*" -d out src/
+just run -cp "lib/*" --jvm-args "-Xmx512m -ea" com.app.Main -- "hello world"
+just build
+just test
+just fmt Main.java
+just check Main.java
+just git status
+just debug run --main Demo --bp 12
 ```
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `desk` / `desk .` | Launch TUI; open cwd as workspace |
-| `desk open <path>` | Open folder workspace or file |
-| `desk new <name>` | Create project (default **Java 25 LTS**) |
-| `desk workspace …` | list / open / close / status |
-| `desk java …` | list / detect / current / use / info / doctor |
-| `desk lsp …` | diagnose / complete / hover / definition / references / symbols |
-| `desk build` / `desk clean` | Build or clean via Maven, Gradle, or javac |
-| `desk test` | Run tests (`--watch` not implemented — rejected) |
-| `desk debug run` | JDI/JDWP CLI debug (breakpoint / stack / locals) — **not** a TUI debug panel |
-| `desk doctor` | Aggregate JDK / project / Git / LSP health check |
-| `desk fmt` / `check` / `compile` / `run` | Existing single-file tooling |
-| `desk git …` | Status, branch, diff, commit, push, pull |
-| `desk version` / `help` | Version and help (`--version`, `--help` also work) |
+| `just` / `just .` | Launch TUI; open cwd as workspace |
+| `just open <path>` | Open folder workspace or file |
+| `just edit <file>` | Open file directly in the TUI |
+| `just new <name>` | Create project (default **Java 25 LTS**) |
+| `just workspace …` | list / open / close / status |
+| `just java …` | list / detect / current / use / info / doctor |
+| `just lsp …` | diagnose / complete / hover / definition / references / symbols |
+| `just build` / `just clean` | Build or clean via Maven, Gradle, or javac |
+| `just test` | Run tests (`--watch` not implemented — rejected) |
+| `just debug run` | JDI/JDWP CLI debug (breakpoint / stack / locals) — **not** a TUI debug panel |
+| `just doctor` | Aggregate JDK / project / Git / LSP health check |
+| `just fmt` / `check` / `compile` / `run` | Single- or multi-file tooling with `-cp`, `--jvm-args`, and program args |
+| `just git …` | Status, branch, diff, commit, push, pull |
+| `just version` / `help` | Version and help (`--version`, `--help` also work) |
 
 Full reference: [`docs/cli/COMMAND_REFERENCE.md`](docs/cli/COMMAND_REFERENCE.md)  
-Release readiness (v0.1.0): [`docs/RELEASE_READINESS.md`](docs/RELEASE_READINESS.md)  
+Release readiness: [`docs/RELEASE_READINESS.md`](docs/RELEASE_READINESS.md)  
 Java matrix: [`docs/java/VERSION_SUPPORT.md`](docs/java/VERSION_SUPPORT.md)  
 Project compatibility: [`docs/java/PROJECT_COMPATIBILITY.md`](docs/java/PROJECT_COMPATIBILITY.md)  
 JDK management: [`docs/java/JDK_MANAGEMENT.md`](docs/java/JDK_MANAGEMENT.md)  
@@ -56,9 +59,18 @@ LSP setup: [`docs/java/LSP_SETUP.md`](docs/java/LSP_SETUP.md)
 Debugging: [`docs/debug/DAP_IMPLEMENTATION.md`](docs/debug/DAP_IMPLEMENTATION.md) (JDI CLI; DAP transport limits)  
 Workspaces: [`docs/workspace/WORKSPACE_GUIDE.md`](docs/workspace/WORKSPACE_GUIDE.md)
 
+## TUI Highlights
+
+- Opens files directly in typing mode — start typing immediately, no `i` key required
+- Auto-detects external JARs placed in a `lib/` folder on the classpath (`-cp`)
+- Multi-file compile & run (`F5` for current folder, `:runall` / `:compileall` for the whole project)
+- Custom `:cp <paths>`, `:jvmargs <flags>`, `:args <args>`, and `:runconfig`
+- Accurate token-based Java formatter (`F9` / `Shift+Alt+F`)
+- Smooth mouse-wheel scrolling across editor, explorer, and terminal/output panes
+
 ## Java version policy
 
-- **Java 25** — primary LTS baseline (Desk build & CI)
+- **Java 25** — primary LTS baseline (JUST build & CI)
 - **Java 26 / 27** — compatibility targets (**not** LTS)
 - **Java 29** — future LTS migration target
 - Projects may pin different JDKs per workspace without changing system `JAVA_HOME`
@@ -69,7 +81,7 @@ Requires **Java 25+** and **Rust stable** (2024 edition).
 
 ```bash
 git clone https://github.com/ajaytainwala-dev/just.git
-cd desk
+cd just
 
 ./mvnw clean verify
 cargo build --release --manifest-path modules/desk-tui/Cargo.toml
@@ -84,6 +96,8 @@ Set `DESK_JAR` to point the TUI at a packaged CLI JAR; set `DESK_TUI` to overrid
 
 ## Architecture
 
+Internal Maven/Cargo module directories remain under `modules/desk-*` for build stability.
+
 | Module | Role |
 |--------|------|
 | `desk-core` | Config, filesystem, logging, document store, workspace |
@@ -97,31 +111,34 @@ See [`docs/architecture/CURRENT_STATE.md`](docs/architecture/CURRENT_STATE.md) a
 
 ## Distribution
 
+Every release is automatically published to [GitHub Releases](https://github.com/ajaytainwala-dev/just/releases/latest) and synced with [just.ajaytainwala.dev](https://just.ajaytainwala.dev/#downloads).
+
 | Asset | Purpose |
 |-------|---------|
-| `Desk-Setup-<version>.exe` | Windows GUI installer |
-| `desk-cli-setup-windows.ps1` | Windows CLI setup |
-| `desk-cli-setup.sh` | macOS / Linux CLI setup |
-| `desk-portable-<os>.zip` | Portable zip (unzip & run) |
-| `desk-tui-*` | Standalone TUI binaries |
+| `JUST-Setup-<version>.exe` / `Desk-Setup-<version>.exe` | Windows GUI installer |
+| `just-cli-setup-windows.ps1` | Windows CLI setup |
+| `just-cli-setup.sh` | macOS / Linux CLI setup |
+| `just-portable-<os>.zip` / `desk-portable-<os>.zip` | Portable zip (unzip & run) |
+| `just-*-linux-amd64.deb` / `just-*-linux-x86_64.rpm` | Linux `.deb` and `.rpm` packages |
+| `just-tui-*` / `desk-tui-*` | Standalone TUI binaries |
 
 ```bash
-curl -fsSL https://github.com/ajaytainwala-dev/just/releases/latest/download/desk-cli-setup.sh | bash
+curl -fsSL https://github.com/ajaytainwala-dev/just/releases/latest/download/just-cli-setup.sh | bash
 ```
 
 ```powershell
-irm https://github.com/ajaytainwala-dev/just/releases/latest/download/desk-cli-setup-windows.ps1 | iex
+irm https://github.com/ajaytainwala-dev/just/releases/latest/download/just-cli-setup-windows.ps1 | iex
 ```
 
-The CLI setup installs the portable runtime under `~/.local/share/desk` (or `%LOCALAPPDATA%\Desk` on Windows), puts a `desk` wrapper on your PATH, and installs the native `desk-tui` editor beside it. After install, `desk version` and `desk help` should work; bare `desk` launches the TUI.
+The CLI setup installs the portable runtime under `~/.local/share/desk` (or `%LOCALAPPDATA%\Desk` on Windows), puts a `just` wrapper on your PATH (along with a `desk` compatibility alias), and installs the native `desk-tui` editor beside it. After install, `just version` and `just help` should work; bare `just` launches the TUI.
 
 ## Author
 
-Created by [Ajay Tainwala](https://ajaytainwala.dev), Software Engineer at Google.
+Created by [Ajay Tainwala](https://ajaytainwala.dev).
 
 ## Contributing
 
-Issues and pull requests are welcome — including work on the Desk TUI (`modules/desk-tui`), CLI, formatter, language intelligence, and packaging. See [`docs/roadmap/IMPLEMENTATION_ROADMAP.md`](docs/roadmap/IMPLEMENTATION_ROADMAP.md).
+Issues and pull requests are welcome — including work on the JUST TUI (`modules/desk-tui`), CLI, formatter, language intelligence, and packaging. See [`docs/roadmap/IMPLEMENTATION_ROADMAP.md`](docs/roadmap/IMPLEMENTATION_ROADMAP.md).
 
 ## License
 

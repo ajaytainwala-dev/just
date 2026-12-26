@@ -35,7 +35,7 @@ public final class TuiLauncher {
   public static int launch(String... extraArgs) {
     Path editorBinary = locateEditorBinary();
     if (editorBinary == null) {
-      System.err.println("error: desk TUI binary not found.");
+      System.err.println("error: JUST TUI binary not found.");
       System.err.println("       Install desk-tui next to the CLI, set DESK_TUI, or build with:");
       System.err.println("       cargo build --release --manifest-path modules/desk-tui/Cargo.toml");
       return 1;
@@ -59,12 +59,12 @@ public final class TuiLauncher {
       return process.waitFor();
     } catch (IOException e) {
       LOG.error("desk TUI failed", e);
-      System.err.println("error: desk TUI failed: " + e.getMessage());
+      System.err.println("error: JUST TUI failed: " + e.getMessage());
       return 1;
     } catch (InterruptedException e) {
       LOG.error("desk TUI interrupted", e);
       Thread.currentThread().interrupt();
-      System.err.println("error: desk TUI failed: " + e.getMessage());
+      System.err.println("error: JUST TUI failed: " + e.getMessage());
       return 1;
     }
   }

@@ -31,7 +31,7 @@ public final class GitCommand implements Command {
   public CommandResult execute(String[] args) {
     if (args.length == 0 || "--help".equals(args[0])) {
       System.out.println("""
-          Usage: desk git <status|branch|diff|log|add|commit|push|pull> [args]
+          Usage: just git <status|branch|diff|log|add|commit|push|pull> [args]
 
           Wraps the system git CLI. Credentials are never printed by Desk.
           """);

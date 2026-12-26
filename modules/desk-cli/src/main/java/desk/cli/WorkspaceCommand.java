@@ -21,7 +21,7 @@ public final class WorkspaceCommand implements Command {
 
   @Override
   public String description() {
-    return "Manage Desk workspaces (open, list, close).";
+    return "Manage JUST workspaces (open, list, close).";
   }
 
   @Override
@@ -89,7 +89,7 @@ public final class WorkspaceCommand implements Command {
   private CommandResult status() {
     var current = WorkspaceStore.current();
     if (current.isEmpty()) {
-      System.out.println("No current workspace. Run 'desk workspace open .'.");
+      System.out.println("No current workspace. Run 'just workspace open .'.");
       return CommandResult.success();
     }
     Workspace ws = current.get();

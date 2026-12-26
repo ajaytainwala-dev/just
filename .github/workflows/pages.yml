@@ -43,7 +43,7 @@ jobs:
       - name: Install and build
         working-directory: website
         env:
-          # Relative base ("./") works both on Project Pages (/desk/) and on a custom domain (/).
+          # Relative base ("./") works both on Project Pages (/just/) and on a custom domain (/).
           BASE_PATH: ./
         run: |
           npm ci

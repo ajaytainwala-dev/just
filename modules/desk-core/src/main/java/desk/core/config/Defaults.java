@@ -12,8 +12,8 @@ public final class Defaults {
   private static final Map<String, Object> DEFAULTS = new LinkedHashMap<>();
 
   static {
-    DEFAULTS.put("app.name", "desk");
-    DEFAULTS.put("app.version", "0.1.0");
+    DEFAULTS.put("app.name", "just");
+    DEFAULTS.put("app.version", "1.0.0");
     DEFAULTS.put("editor.indentSize", "4");
     DEFAULTS.put("editor.indentStyle", "spaces");
     DEFAULTS.put("editor.tabSize", "4");

@@ -206,6 +206,7 @@ fi
 exec "$RUNTIME_JAVA" -jar "$APP_JAR" "$@"
 '@
 $launchShell | Set-Content -Path (Join-Path $BinDir "desk") -Encoding UTF8
+$launchShell | Set-Content -Path (Join-Path $BinDir "just") -Encoding UTF8
 # chmod is not available on Windows; set executable bit when extracting on Unix
 
 # Windows launcher
@@ -233,6 +234,7 @@ if not defined DESK_TUI if exist "%TUI_BIN%" set "DESK_TUI=%TUI_BIN%"
 "%RUNTIME_JAVA%" -jar "%APP_JAR%" %*
 "@
 $launchCmd | Set-Content -Path (Join-Path $BinDir "desk.cmd") -Encoding ASCII
+$launchCmd | Set-Content -Path (Join-Path $BinDir "just.cmd") -Encoding ASCII
 
 # README
 $readme = @"

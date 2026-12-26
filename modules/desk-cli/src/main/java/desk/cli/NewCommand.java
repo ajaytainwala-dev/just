@@ -32,7 +32,7 @@ public final class NewCommand implements Command {
   public CommandResult execute(String[] args) {
     if (args.length == 0 || "--help".equals(args[0]) || "-h".equals(args[0])) {
       System.out.println("""
-          Usage: desk new <name> [options]
+          Usage: just new <name> [options]
 
             --template <id>   basic|console|library|maven|gradle|testing (default: basic)
             --java <ver>      Project Java version (default: 25 LTS)
@@ -81,7 +81,7 @@ public final class NewCommand implements Command {
       System.out.println("Created project: " + created);
       System.out.println("Java version: " + JavaVersionPolicy.describe(javaVer));
       System.out.println("Template: " + template);
-      System.out.println("Open with: desk open " + created);
+      System.out.println("Open with: just open " + created);
       return CommandResult.success();
     } catch (Exception e) {
       return CommandResult.failure(1, e.getMessage());

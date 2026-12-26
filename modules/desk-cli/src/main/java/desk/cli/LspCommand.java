@@ -41,7 +41,7 @@ public final class LspCommand implements Command {
   public CommandResult execute(String[] args) {
     if (args.length == 0 || "--help".equals(args[0]) || "-h".equals(args[0])) {
       System.out.println("""
-          Usage: desk lsp <subcommand>
+          Usage: just lsp <subcommand>
 
             status                         Show LSP / JDT LS discovery status
             diagnose <file>                Publish/compile diagnostics for a file
@@ -87,7 +87,7 @@ public final class LspCommand implements Command {
 
   private CommandResult diagnose(String[] args) throws Exception {
     if (args.length < 2) {
-      return CommandResult.failure(1, "Usage: desk lsp diagnose <file>");
+      return CommandResult.failure(1, "Usage: just lsp diagnose <file>");
     }
     Path file = Path.of(args[1]).toAbsolutePath().normalize();
     if (!FileSystem.isFile(file)) {
@@ -164,7 +164,7 @@ public final class LspCommand implements Command {
 
   private CommandResult symbols(String[] args) throws Exception {
     if (args.length < 2) {
-      return CommandResult.failure(1, "Usage: desk lsp symbols <file>");
+      return CommandResult.failure(1, "Usage: just lsp symbols <file>");
     }
     Path file = Path.of(args[1]).toAbsolutePath().normalize();
     String content = Files.readString(file);
@@ -189,7 +189,7 @@ public final class LspCommand implements Command {
     var serverPath = LanguageServerLauncher.discover();
     if (serverPath.isEmpty()) {
       return CommandResult.failure(1,
-          "No JDT LS found. Set DESK_JAVA_LS to the jdtls launcher, or use 'desk lsp diagnose' for javac diagnostics.");
+          "No JDT LS found. Set DESK_JAVA_LS to the jdtls launcher, or use 'just lsp diagnose' for javac diagnostics.");
     }
     var launched = LanguageServerLauncher.start(root, serverPath.get());
     try {
@@ -203,7 +203,7 @@ public final class LspCommand implements Command {
   private Pos requirePos(String[] args, String name) {
     if (args.length < 4) {
       throw new IllegalArgumentException(
-          "Usage: desk lsp " + name + " <file> <line> <col>  (1-based)");
+          "Usage: just lsp " + name + " <file> <line> <col>  (1-based)");
     }
     Path file = Path.of(args[1]).toAbsolutePath().normalize();
     if (!Files.isRegularFile(file)) {

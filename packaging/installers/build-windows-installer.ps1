@@ -19,16 +19,17 @@ New-Item -ItemType Directory -Force -Path $inputDir | Out-Null
 
 Copy-Item (Join-Path $RepoRoot "LICENSE") (Join-Path $inputDir "LICENSE")
 @"
-Desk ${Version}
-===========
+JUST ${Version} (Java Utility Suite & TUI)
+==========================================
 
-Thank you for installing Desk.
+Thank you for installing JUST.
 
 After setup, open a new terminal and run:
 
-  desk version
-  desk help
+  just version
+  just help
 
+(A 'desk' compatibility alias is also installed.)
 Portable files (if included) live under %LOCALAPPDATA%\Desk\portable
 "@ | Set-Content -Encoding UTF8 (Join-Path $inputDir "README.txt")
 
@@ -61,26 +62,32 @@ if (-not (Test-Path (Join-Path $inputDir "desk.exe")) -and -not (Test-Path (Join
   throw "Nothing to install: provide -PortableDir and/or -NativeExe"
 }
 
-# Stage launcher script here (NSIS FileWrite cannot embed quoted paths reliably).
+# Stage launcher scripts here (NSIS FileWrite cannot embed quoted paths reliably).
 $binDir = Join-Path $inputDir "bin"
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
-@"
+$cmdContent = @"
 @echo off
 setlocal
 if exist "%~dp0..\desk.exe" (
   "%~dp0..\desk.exe" %*
   exit /b %ERRORLEVEL%
 )
+if exist "%~dp0..\portable\bin\just.cmd" (
+  "%~dp0..\portable\bin\just.cmd" %*
+  exit /b %ERRORLEVEL%
+)
 if exist "%~dp0..\portable\bin\desk.cmd" (
   "%~dp0..\portable\bin\desk.cmd" %*
   exit /b %ERRORLEVEL%
 )
-echo Desk is not installed correctly.
+echo JUST is not installed correctly.
 exit /b 1
-"@ | Set-Content -Encoding ASCII (Join-Path $binDir "desk.cmd")
+"@
+$cmdContent | Set-Content -Encoding ASCII (Join-Path $binDir "just.cmd")
+$cmdContent | Set-Content -Encoding ASCII (Join-Path $binDir "desk.cmd")
 
 New-Item -ItemType Directory -Force -Path (Join-Path $RepoRoot $OutDir) | Out-Null
-$outFile = Join-Path $RepoRoot "$OutDir\Desk-Setup-$Version.exe"
+$outFile = Join-Path $RepoRoot "$OutDir\JUST-Setup-$Version.exe"
 
 $makensis = Get-Command makensis -ErrorAction SilentlyContinue
 if (-not $makensis) {

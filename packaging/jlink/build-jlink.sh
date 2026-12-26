@@ -175,6 +175,8 @@ fi
 exec "$RUNTIME_JAVA" -jar "$APP_JAR" "$@"
 LAUNCHER
 chmod +x "$BIN_DIR/desk"
+cp "$BIN_DIR/desk" "$BIN_DIR/just"
+chmod +x "$BIN_DIR/just"
 
 # README
 cat > "$DIST_DIR/README.txt" << 'README'

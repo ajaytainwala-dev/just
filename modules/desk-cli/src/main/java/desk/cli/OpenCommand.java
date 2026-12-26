@@ -30,8 +30,8 @@ public final class OpenCommand implements Command {
   @Override
   public CommandResult execute(String[] args) {
     if (args.length == 0 || "--help".equals(args[0])) {
-      System.out.println("Usage: desk open <path>");
-      System.out.println("       desk .");
+      System.out.println("Usage: just open <path>");
+      System.out.println("       just .");
       return CommandResult.success();
     }
     try {

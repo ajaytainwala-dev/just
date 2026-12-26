@@ -1,4 +1,4 @@
-/** GitHub repo that hosts Desk release artifacts. */
+/** GitHub repo that hosts JUST release artifacts. */
 export const GITHUB_REPO = "ajaytainwala-dev/just";
 export const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
 
@@ -75,13 +75,13 @@ export const DOWNLOAD_OPTIONS: DownloadOption[] = [
   {
     kind: "portable-zip",
     title: "Portable zip",
-    description: "jlink runtime + Desk — unzip and run, no install required.",
+    description: "jlink runtime + JUST — unzip and run, no install required.",
     platforms: ["windows", "linux"],
   },
   {
     kind: "tui",
-    title: "Desk TUI editor",
-    description: "Standalone Rust Desk TUI editor binary (Ratatui).",
+    title: "JUST TUI editor",
+    description: "Standalone Rust JUST TUI editor binary (Ratatui).",
     platforms: ["windows", "macos", "linux"],
   },
   {
@@ -111,35 +111,74 @@ export function buildDownloadsMap(
 ): Record<PlatformId, PlatformDownloads> {
   const downloads: Record<PlatformId, PlatformDownloads> = {
     windows: {
-      "windows-gui": pick(assets, [/^Desk-Setup-.*\.exe$/i]) ?? undefined,
+      "windows-gui":
+        pick(assets, [/^JUST-Setup-.*\.exe$/i, /^Desk-Setup-.*\.exe$/i]) ??
+        undefined,
       "windows-cli":
-        pick(assets, [/^desk-cli-setup-windows\.ps1$/i]) ?? undefined,
-      "portable-zip":
-        pick(assets, [/^desk-portable-windows\.zip$/i]) ?? undefined,
-      native: pick(assets, [/^desk-native-windows(\.exe)?$/i]) ?? undefined,
-      tui: pick(assets, [/^desk-tui-windows(\.exe)?$/i]) ?? undefined,
-    },
-    macos: {
-      "cli-setup": pick(assets, [/^desk-cli-setup\.sh$/i]) ?? undefined,
-      // Only a real macOS zip — never fall back to the Linux portable alias
-      "portable-zip":
-        pick(assets, [/^desk-portable-macos\.zip$/i]) ?? undefined,
-      native: pick(assets, [/^desk-native-macos$/i]) ?? undefined,
-      tui: pick(assets, [/^desk-tui-macos$/i]) ?? undefined,
-    },
-    linux: {
-      "cli-setup": pick(assets, [/^desk-cli-setup\.sh$/i]) ?? undefined,
-      "linux-deb":
-        pick(assets, [/^desk-.*-linux-amd64\.deb$/i, /\.deb$/i]) ?? undefined,
-      "linux-rpm":
-        pick(assets, [/^desk-.*-linux-x86_64\.rpm$/i, /\.rpm$/i]) ?? undefined,
+        pick(assets, [
+          /^just-cli-setup-windows\.ps1$/i,
+          /^desk-cli-setup-windows\.ps1$/i,
+        ]) ?? undefined,
       "portable-zip":
         pick(assets, [
+          /^just-portable-windows\.zip$/i,
+          /^desk-portable-windows\.zip$/i,
+        ]) ?? undefined,
+      native:
+        pick(assets, [
+          /^just-native-windows(\.exe)?$/i,
+          /^desk-native-windows(\.exe)?$/i,
+        ]) ?? undefined,
+      tui:
+        pick(assets, [
+          /^just-tui-windows(\.exe)?$/i,
+          /^desk-tui-windows(\.exe)?$/i,
+        ]) ?? undefined,
+    },
+    macos: {
+      "cli-setup":
+        pick(assets, [/^just-cli-setup\.sh$/i, /^desk-cli-setup\.sh$/i]) ??
+        undefined,
+      // Only a real macOS zip — never fall back to the Linux portable alias
+      "portable-zip":
+        pick(assets, [
+          /^just-portable-macos\.zip$/i,
+          /^desk-portable-macos\.zip$/i,
+        ]) ?? undefined,
+      native:
+        pick(assets, [/^just-native-macos$/i, /^desk-native-macos$/i]) ??
+        undefined,
+      tui:
+        pick(assets, [/^just-tui-macos$/i, /^desk-tui-macos$/i]) ?? undefined,
+    },
+    linux: {
+      "cli-setup":
+        pick(assets, [/^just-cli-setup\.sh$/i, /^desk-cli-setup\.sh$/i]) ??
+        undefined,
+      "linux-deb":
+        pick(assets, [
+          /^just-.*-linux-amd64\.deb$/i,
+          /^desk-.*-linux-amd64\.deb$/i,
+          /\.deb$/i,
+        ]) ?? undefined,
+      "linux-rpm":
+        pick(assets, [
+          /^just-.*-linux-x86_64\.rpm$/i,
+          /^desk-.*-linux-x86_64\.rpm$/i,
+          /\.rpm$/i,
+        ]) ?? undefined,
+      "portable-zip":
+        pick(assets, [
+          /^just-portable-linux\.zip$/i,
           /^desk-portable-linux\.zip$/i,
+          /^just-portable\.zip$/i,
           /^desk-portable\.zip$/i,
         ]) ?? undefined,
-      native: pick(assets, [/^desk-native-linux$/i]) ?? undefined,
-      tui: pick(assets, [/^desk-tui-linux$/i]) ?? undefined,
+      native:
+        pick(assets, [/^just-native-linux$/i, /^desk-native-linux$/i]) ??
+        undefined,
+      tui:
+        pick(assets, [/^just-tui-linux$/i, /^desk-tui-linux$/i]) ?? undefined,
     },
   };
 
