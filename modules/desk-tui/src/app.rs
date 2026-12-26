@@ -1727,10 +1727,7 @@ impl App {
                     args.push(effective_cp);
                     args.push(class_name.clone());
                     args.extend(Self::split_shell_args(&self.java_args));
-                    self.push_output(
-                        &format!("$ {} {}", java, args.join(" ")),
-                        OutputKind::Info,
-                    );
+                    self.push_output(&format!("$ {} {}", java, args.join(" ")), OutputKind::Info);
                     if let Err(e) = self.spawn_job(format!("run {}", class_name), &java, &args) {
                         self.toast(&format!("Cannot start java: {}", e), "ERROR");
                     }
@@ -2243,7 +2240,10 @@ impl App {
             if path.is_dir() {
                 if recursive
                     && !name.starts_with('.')
-                    && !matches!(name.as_str(), "target" | "node_modules" | "build" | "desk-out")
+                    && !matches!(
+                        name.as_str(),
+                        "target" | "node_modules" | "build" | "desk-out"
+                    )
                 {
                     Self::collect_java_files_inner(&path, true, depth + 1, out);
                 }
@@ -2353,7 +2353,10 @@ impl App {
             self.java_args.clone()
         };
         self.push_output("── JUST Run Config ──", OutputKind::Info);
-        self.push_output(&format!("  classpath (-cp): {}", cp_display), OutputKind::Info);
+        self.push_output(
+            &format!("  classpath (-cp): {}", cp_display),
+            OutputKind::Info,
+        );
         self.push_output(&format!("  JVM args       : {}", jvm), OutputKind::Info);
         self.push_output(&format!("  program args   : {}", pargs), OutputKind::Info);
         self.push_output(
@@ -2519,13 +2522,19 @@ impl App {
     pub fn prompt_java_args(&mut self) {
         self.show_command_line = true;
         self.command_line = format!(":args {}", self.java_args);
-        self.toast("Enter program arguments after :args and press Enter", "INFO");
+        self.toast(
+            "Enter program arguments after :args and press Enter",
+            "INFO",
+        );
     }
 
     pub fn prompt_jvm_args(&mut self) {
         self.show_command_line = true;
         self.command_line = format!(":jvmargs {}", self.jvm_args);
-        self.toast("Enter JVM flags (e.g. -Xmx512m -ea) and press Enter", "INFO");
+        self.toast(
+            "Enter JVM flags (e.g. -Xmx512m -ea) and press Enter",
+            "INFO",
+        );
     }
 
     pub fn run_current_file(&mut self) {
