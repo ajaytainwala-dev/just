@@ -55,6 +55,7 @@ impl MenuTab {
         match self {
             MenuTab::File => vec![
                 "New File (Ctrl+N)",
+                "New Folder",
                 "Open File (Ctrl+O)",
                 "Save (Ctrl+S)",
                 "Save As...",
@@ -82,7 +83,13 @@ impl MenuTab {
             ],
             MenuTab::Run => vec![
                 "Run Program (F5)",
+                "Run Project (all .java)",
                 "Compile (F6)",
+                "Compile All .java",
+                "Set Classpath (-cp)...",
+                "Set Program Args...",
+                "Set JVM Args...",
+                "Show Run Config",
                 "Check Java (F10)",
                 "Stop (F7)",
                 "Clear Output",
@@ -329,6 +336,9 @@ pub struct App {
 
     pub job: Option<Job>,
     pub pending_run: Option<(String, PathBuf)>,
+    pub java_classpath: String,
+    pub java_args: String,
+    pub jvm_args: String,
     pub next_job_id: u64,
     pub bracket_match: Option<(usize, usize)>,
     pub pending_key: Option<char>,
@@ -394,7 +404,7 @@ impl App {
         let mut app = Self {
             buffer,
             config,
-            mode: Mode::Normal,
+            mode: Mode::Insert,
             running: true,
             language,
             show_line_numbers: initial_line_numbers != LineNumberMode::None,
@@ -432,7 +442,8 @@ impl App {
             explorer_focused: false,
             explorer_dir: Some(cwd.clone()),
             terminal_output: vec![
-                "Desk integrated terminal — type a command or press Ctrl+J to hide".to_string(),
+                "JUST (Java Utility Suite & TUI) terminal — type a command or press Ctrl+J to hide"
+                    .to_string(),
                 "Tip: javac/java, ls/dir, git and any shell command are supported".to_string(),
             ],
             output_lines: Vec::new(),
@@ -455,6 +466,9 @@ impl App {
             last_auto_save_attempt: Instant::now(),
             job: None,
             pending_run: None,
+            java_classpath: String::new(),
+            java_args: String::new(),
+            jvm_args: String::new(),
             next_job_id: 1,
             bracket_match: None,
             pending_key: None,
@@ -802,7 +816,7 @@ impl App {
         self.buffer = buffer;
         self.language = language;
         self.current_file = Some(canonical.clone());
-        self.mode = Mode::Normal;
+        self.mode = Mode::Insert;
         self.bracket_match = None;
         self.pending_key = None;
         self.explorer_focused = false;
@@ -845,9 +859,11 @@ impl App {
         self.buffer = buffer;
         self.current_file = self.buffer.path.clone();
         self.language = language;
-        self.mode = Mode::Normal;
+        self.mode = Mode::Insert;
         self.bracket_match = None;
         self.pending_key = None;
+        self.explorer_focused = false;
+        self.terminal_focused = false;
         self.last_edit_time = Instant::now();
         self.toast("New file", "INFO");
     }
@@ -1163,6 +1179,7 @@ impl App {
 
     pub fn mark_edited(&mut self) {
         self.last_edit_time = Instant::now();
+        self.buffer.follow_cursor = true;
         self.buffer.end_edit_group();
         self.update_bracket_match();
     }
@@ -1704,13 +1721,14 @@ impl App {
             if success && !cancelled && name.starts_with("javac ") {
                 if let Some((class_name, classpath)) = self.pending_run.take() {
                     let java = Self::java_tool("java");
-                    let args = vec![
-                        "-cp".to_string(),
-                        classpath.to_string_lossy().to_string(),
-                        class_name.clone(),
-                    ];
+                    let effective_cp = self.effective_classpath(Some(&classpath));
+                    let mut args = Self::split_shell_args(&self.jvm_args);
+                    args.push("-cp".to_string());
+                    args.push(effective_cp);
+                    args.push(class_name.clone());
+                    args.extend(Self::split_shell_args(&self.java_args));
                     self.push_output(
-                        &format!("$ {} -cp {} {}", java, classpath.display(), class_name),
+                        &format!("$ {} {}", java, args.join(" ")),
                         OutputKind::Info,
                     );
                     if let Err(e) = self.spawn_job(format!("run {}", class_name), &java, &args) {
@@ -1881,10 +1899,8 @@ impl App {
     }
 
     /// Basic Java formatter used as a fallback when the Desk CLI JAR is
-    /// unavailable. Unlike the previous implementation, this is idempotent:
-    /// running it on already-formatted source produces the same output, so
-    /// clicking Format repeatedly does not keep adding indentation or blank
-    /// lines.
+    /// unavailable. Breaks around `{` / `}` only outside string/char literals
+    /// and comments, and is idempotent without removing spaces between tokens.
     fn format_java_basic(source: &str, tab_width: usize, use_spaces: bool) -> String {
         let unit = if use_spaces {
             " ".repeat(tab_width)
@@ -1893,30 +1909,173 @@ impl App {
         };
         let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
 
-        // Strip any existing space before `{` and newline before `}` so the
-        // re-insertion below is idempotent: repeated format calls do not
-        // accumulate extra spaces or blank lines.
-        let prepped = normalized.replace(" {", "{").replace("\n}", "}");
-        let with_breaks = prepped.replace('{', " {\n").replace('}', "\n}");
+        // Break lines around `{` and `}` outside strings, chars, and comments.
+        let mut prepped = String::with_capacity(normalized.len() + 32);
+        let mut chars = normalized.chars().peekable();
+        let mut in_line_comment = false;
+        let mut in_block_comment = false;
+        let mut in_string = false;
+        let mut in_char = false;
+        let mut escaped = false;
+
+        while let Some(c) = chars.next() {
+            if in_line_comment {
+                prepped.push(c);
+                if c == '\n' {
+                    in_line_comment = false;
+                }
+                continue;
+            }
+            if in_block_comment {
+                prepped.push(c);
+                if c == '*' && chars.peek() == Some(&'/') {
+                    prepped.push(chars.next().unwrap());
+                    in_block_comment = false;
+                }
+                continue;
+            }
+            if in_string {
+                prepped.push(c);
+                if escaped {
+                    escaped = false;
+                } else if c == '\\' {
+                    escaped = true;
+                } else if c == '"' {
+                    in_string = false;
+                }
+                continue;
+            }
+            if in_char {
+                prepped.push(c);
+                if escaped {
+                    escaped = false;
+                } else if c == '\\' {
+                    escaped = true;
+                } else if c == '\'' {
+                    in_char = false;
+                }
+                continue;
+            }
+            if c == '/' && chars.peek() == Some(&'/') {
+                prepped.push(c);
+                prepped.push(chars.next().unwrap());
+                in_line_comment = true;
+            } else if c == '/' && chars.peek() == Some(&'*') {
+                prepped.push(c);
+                prepped.push(chars.next().unwrap());
+                in_block_comment = true;
+            } else if c == '"' {
+                in_string = true;
+                prepped.push(c);
+            } else if c == '\'' {
+                in_char = true;
+                prepped.push(c);
+            } else if c == '{' {
+                if !prepped.ends_with(' ') && !prepped.ends_with('\n') && !prepped.is_empty() {
+                    prepped.push(' ');
+                }
+                prepped.push('{');
+                if chars.peek() != Some(&'\n') {
+                    prepped.push('\n');
+                }
+            } else if c == '}' {
+                if !prepped.ends_with('\n') && !prepped.is_empty() {
+                    prepped.push('\n');
+                }
+                prepped.push('}');
+                if chars.peek() != Some(&'\n')
+                    && chars.peek() != Some(&';')
+                    && chars.peek().is_some()
+                {
+                    prepped.push('\n');
+                }
+            } else {
+                prepped.push(c);
+            }
+        }
 
         let mut depth = 0usize;
         let mut out: Vec<String> = Vec::new();
+        in_block_comment = false;
 
-        for raw in with_breaks.lines() {
-            let line = raw.trim();
-            if line.is_empty() {
+        for raw in prepped.lines() {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
                 continue;
             }
 
-            let leading_closes = line.chars().take_while(|&c| c == '}').count();
+            let leading_closes = if in_block_comment {
+                0
+            } else {
+                trimmed.chars().take_while(|&c| c == '}').count()
+            };
             let indent = depth.saturating_sub(leading_closes);
 
-            let rest = &line[leading_closes..];
-            let opens = rest.chars().filter(|&c| c == '{').count();
-            let closes = rest.chars().filter(|&c| c == '}').count();
+            let mut opens = 0usize;
+            let mut closes = 0usize;
+            let mut chars = trimmed.chars().peekable();
+            in_string = false;
+            in_char = false;
+            escaped = false;
+            let mut skipped_leading = 0usize;
 
-            out.push(format!("{}{}", unit.repeat(indent), line));
-            depth = depth.saturating_add(opens).saturating_sub(closes);
+            while let Some(c) = chars.next() {
+                let count_this = skipped_leading >= leading_closes;
+                skipped_leading += 1;
+
+                if in_block_comment {
+                    if c == '*' && chars.peek() == Some(&'/') {
+                        chars.next();
+                        in_block_comment = false;
+                    }
+                    continue;
+                }
+                if in_string {
+                    if escaped {
+                        escaped = false;
+                    } else if c == '\\' {
+                        escaped = true;
+                    } else if c == '"' {
+                        in_string = false;
+                    }
+                    continue;
+                }
+                if in_char {
+                    if escaped {
+                        escaped = false;
+                    } else if c == '\\' {
+                        escaped = true;
+                    } else if c == '\'' {
+                        in_char = false;
+                    }
+                    continue;
+                }
+                if c == '/' && chars.peek() == Some(&'/') {
+                    break;
+                }
+                if c == '/' && chars.peek() == Some(&'*') {
+                    chars.next();
+                    in_block_comment = true;
+                    continue;
+                }
+                if c == '"' {
+                    in_string = true;
+                } else if c == '\'' {
+                    in_char = true;
+                } else if count_this {
+                    if c == '{' {
+                        opens += 1;
+                    } else if c == '}' {
+                        closes += 1;
+                    }
+                }
+            }
+
+            out.push(format!("{}{}", unit.repeat(indent), trimmed));
+            depth = depth
+                .saturating_sub(leading_closes)
+                .saturating_add(opens)
+                .saturating_sub(closes);
         }
 
         let formatted = out.join("\n");
@@ -1941,7 +2100,7 @@ impl App {
         }
         let original = self.buffer.text();
         let (formatted, engine) = match Self::format_text_with_desk(self, &original) {
-            Ok(text) => (text, "Desk formatter"),
+            Ok(text) => (text, "JUST formatter"),
             Err(e) => {
                 let fallback = Self::format_java_basic(
                     &original,
@@ -2025,7 +2184,250 @@ impl App {
         }
     }
 
-    pub fn run_current_file(&mut self) {
+    /// Split a command-line argument string respecting single/double quotes and backslashes.
+    pub fn split_shell_args(input: &str) -> Vec<String> {
+        let mut args = Vec::new();
+        let mut current = String::new();
+        let mut in_single = false;
+        let mut in_double = false;
+        let mut escaped = false;
+        let mut has_token = false;
+
+        for ch in input.chars() {
+            if escaped {
+                current.push(ch);
+                escaped = false;
+                has_token = true;
+            } else if ch == '\\' && !in_single {
+                escaped = true;
+                has_token = true;
+            } else if ch == '\'' && !in_double {
+                in_single = !in_single;
+                has_token = true;
+            } else if ch == '"' && !in_single {
+                in_double = !in_double;
+                has_token = true;
+            } else if ch.is_whitespace() && !in_single && !in_double {
+                if has_token {
+                    args.push(std::mem::take(&mut current));
+                    has_token = false;
+                }
+            } else {
+                current.push(ch);
+                has_token = true;
+            }
+        }
+        if has_token {
+            args.push(current);
+        }
+        args
+    }
+
+    fn collect_java_files(dir: &Path, recursive: bool) -> Vec<PathBuf> {
+        let mut out = Vec::new();
+        Self::collect_java_files_inner(dir, recursive, 0, &mut out);
+        out.sort();
+        out
+    }
+
+    fn collect_java_files_inner(dir: &Path, recursive: bool, depth: usize, out: &mut Vec<PathBuf>) {
+        if depth > 12 {
+            return;
+        }
+        let Ok(entries) = fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let name = entry.file_name().to_string_lossy().to_string();
+            if path.is_dir() {
+                if recursive
+                    && !name.starts_with('.')
+                    && !matches!(name.as_str(), "target" | "node_modules" | "build" | "desk-out")
+                {
+                    Self::collect_java_files_inner(&path, true, depth + 1, out);
+                }
+            } else if path
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("java"))
+            {
+                out.push(path);
+            }
+        }
+    }
+
+    fn java_class_name_for(source: &Path, base_dir: &Path) -> String {
+        // Check for a `package ...;` declaration in the source file.
+        if let Ok(content) = fs::read_to_string(source) {
+            for line in content.lines() {
+                let trimmed = line.trim();
+                if let Some(rest) = trimmed.strip_prefix("package ")
+                    && let Some(pkg) = rest.strip_suffix(';')
+                {
+                    let pkg = pkg.trim();
+                    let stem = source
+                        .file_stem()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("Main");
+                    if !pkg.is_empty() {
+                        return format!("{}.{}", pkg, stem);
+                    }
+                }
+            }
+        }
+        let _ = base_dir;
+        source
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Main")
+            .to_string()
+    }
+
+    /// Return OS classpath separator (`;` on Windows, `:` elsewhere).
+    pub fn classpath_sep() -> &'static str {
+        if cfg!(windows) { ";" } else { ":" }
+    }
+
+    /// Collect auto-detected `lib/*` entry if `<cwd>/lib` contains JARs.
+    fn detected_lib_cp(&self) -> Option<String> {
+        let lib_dir = self.cwd.join("lib");
+        if !lib_dir.is_dir() {
+            return None;
+        }
+        let has_jar = fs::read_dir(&lib_dir).ok()?.flatten().any(|e| {
+            e.path()
+                .extension()
+                .and_then(|x| x.to_str())
+                .is_some_and(|x| x.eq_ignore_ascii_case("jar"))
+        });
+        if has_jar {
+            Some(lib_dir.join("*").to_string_lossy().to_string())
+        } else {
+            None
+        }
+    }
+
+    /// Combine output directory (optional), custom `-cp`, and auto-detected `lib/*`.
+    pub fn effective_classpath(&self, out_dir: Option<&Path>) -> String {
+        let mut parts: Vec<String> = Vec::new();
+        if let Some(dir) = out_dir {
+            parts.push(dir.to_string_lossy().to_string());
+        }
+        if !self.java_classpath.trim().is_empty() {
+            parts.push(self.java_classpath.trim().to_string());
+        }
+        if let Some(lib_cp) = self.detected_lib_cp()
+            && !parts.iter().any(|p| p == &lib_cp)
+        {
+            parts.push(lib_cp);
+        }
+        parts.join(Self::classpath_sep())
+    }
+
+    pub fn prompt_classpath(&mut self) {
+        self.show_command_line = true;
+        self.command_line = format!(":cp {}", self.java_classpath);
+        self.toast(
+            "Enter classpath entries (e.g. lib/* or path/to/a.jar) and press Enter",
+            "INFO",
+        );
+    }
+
+    pub fn show_run_config(&mut self) {
+        self.show_output = true;
+        let cp = self.effective_classpath(None);
+        let cp_display = if cp.is_empty() {
+            "(default — active output dir)".to_string()
+        } else {
+            cp
+        };
+        let jvm = if self.jvm_args.trim().is_empty() {
+            "(none)".to_string()
+        } else {
+            self.jvm_args.clone()
+        };
+        let pargs = if self.java_args.trim().is_empty() {
+            "(none)".to_string()
+        } else {
+            self.java_args.clone()
+        };
+        self.push_output("── JUST Run Config ──", OutputKind::Info);
+        self.push_output(&format!("  classpath (-cp): {}", cp_display), OutputKind::Info);
+        self.push_output(&format!("  JVM args       : {}", jvm), OutputKind::Info);
+        self.push_output(&format!("  program args   : {}", pargs), OutputKind::Info);
+        self.push_output(
+            "  commands: :cp <paths> | :jvmargs <flags> | :args <args> | :runall | :compileall",
+            OutputKind::Info,
+        );
+        self.toast("Run config shown in output panel", "INFO");
+    }
+
+    pub fn compile_all_java_files(&mut self, recursive: bool) {
+        let javac = Self::java_tool("javac");
+        if !Self::java_tool_available(&javac) {
+            self.toast(
+                "javac not found; set JAVA_HOME or add javac to PATH",
+                "ERROR",
+            );
+            return;
+        }
+        if self.buffer.modified
+            && self.current_file.is_some()
+            && let Err(e) = self.save_current()
+        {
+            self.toast(&format!("Save failed: {}", e), "ERROR");
+            return;
+        }
+        let base_dir = if recursive {
+            self.cwd.clone()
+        } else {
+            self.current_file
+                .as_deref()
+                .map(|p| Self::absolute_source(p, &self.cwd))
+                .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+                .unwrap_or_else(|| self.cwd.clone())
+        };
+        let files = Self::collect_java_files(&base_dir, recursive);
+        if files.is_empty() {
+            self.toast("No .java files found", "WARN");
+            return;
+        }
+        let out_dir = if recursive {
+            self.cwd.join("desk-out")
+        } else {
+            base_dir.clone()
+        };
+        let _ = fs::create_dir_all(&out_dir);
+        let mut args = vec!["-d".to_string(), out_dir.to_string_lossy().to_string()];
+        let extra_cp = self.effective_classpath(None);
+        if !extra_cp.is_empty() {
+            args.push("-cp".to_string());
+            args.push(extra_cp);
+        }
+        for f in &files {
+            args.push(f.to_string_lossy().to_string());
+        }
+        self.show_output = true;
+        self.push_output(
+            &format!(
+                "$ {} -d {} ({} java file(s))",
+                javac,
+                out_dir.display(),
+                files.len()
+            ),
+            OutputKind::Info,
+        );
+        if let Err(e) = self.spawn_job(format!("javac ({} files)", files.len()), &javac, &args) {
+            self.toast(&format!("Cannot start javac: {}", e), "ERROR");
+        }
+    }
+
+    pub fn run_all_java_files(&mut self) {
+        self.run_java_files(true);
+    }
+
+    fn run_java_files(&mut self, recursive: bool) {
         let path = match self.current_file.clone() {
             Some(p) => p,
             None => {
@@ -2048,11 +2450,22 @@ impl App {
             .parent()
             .map(|p| p.to_path_buf())
             .unwrap_or_else(|| self.cwd.clone());
-        let class_name = source
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or("Main")
-            .to_string();
+        let base_dir = if recursive {
+            self.cwd.clone()
+        } else {
+            dir.clone()
+        };
+        let out_dir = if recursive {
+            self.cwd.join("desk-out")
+        } else {
+            dir.clone()
+        };
+        let _ = fs::create_dir_all(&out_dir);
+        let mut files = Self::collect_java_files(&base_dir, recursive);
+        if !files.contains(&source) {
+            files.push(source.clone());
+        }
+        let class_name = Self::java_class_name_for(&source, &base_dir);
         let javac = Self::java_tool("javac");
         let java = Self::java_tool("java");
         if !Self::java_tool_available(&javac) || !Self::java_tool_available(&java) {
@@ -2062,8 +2475,6 @@ impl App {
             );
             return;
         }
-        let source_str = source.to_string_lossy().to_string();
-        let dir_str = dir.to_string_lossy().to_string();
         self.show_terminal = true;
         self.show_output = true;
         self.terminal_focused = true;
@@ -2072,23 +2483,53 @@ impl App {
             "Program input: type in the terminal line and press Enter (Esc returns to editor)",
             OutputKind::Info,
         );
-        self.pending_run = Some((class_name.clone(), dir.clone()));
+        self.pending_run = Some((class_name.clone(), out_dir.clone()));
+        let mut args = vec!["-d".to_string(), out_dir.to_string_lossy().to_string()];
+        let extra_cp = self.effective_classpath(None);
+        if !extra_cp.is_empty() {
+            args.push("-cp".to_string());
+            args.push(extra_cp);
+        }
+        for f in &files {
+            args.push(f.to_string_lossy().to_string());
+        }
         self.push_output(
-            &format!("$ {} -d {} {}", javac, dir.display(), source.display()),
+            &format!(
+                "$ {} -d {} ({} java file(s))",
+                javac,
+                out_dir.display(),
+                files.len()
+            ),
             OutputKind::Info,
         );
-        let args = vec!["-d".to_string(), dir_str, source_str];
-        if let Err(e) = self.spawn_job(
+        let job_name = if files.len() > 1 {
+            format!("javac ({} files)", files.len())
+        } else {
             format!(
                 "javac {}",
                 source.file_name().unwrap_or_default().to_string_lossy()
-            ),
-            &javac,
-            &args,
-        ) {
+            )
+        };
+        if let Err(e) = self.spawn_job(job_name, &javac, &args) {
             self.pending_run = None;
             self.toast(&format!("Cannot start javac: {}", e), "ERROR");
         }
+    }
+
+    pub fn prompt_java_args(&mut self) {
+        self.show_command_line = true;
+        self.command_line = format!(":args {}", self.java_args);
+        self.toast("Enter program arguments after :args and press Enter", "INFO");
+    }
+
+    pub fn prompt_jvm_args(&mut self) {
+        self.show_command_line = true;
+        self.command_line = format!(":jvmargs {}", self.jvm_args);
+        self.toast("Enter JVM flags (e.g. -Xmx512m -ea) and press Enter", "INFO");
+    }
+
+    pub fn run_current_file(&mut self) {
+        self.run_java_files(false);
     }
 
     pub fn clear_output(&mut self) {
@@ -2253,7 +2694,7 @@ impl App {
             .to_string();
         self.show_command_line = false;
         self.command_line.clear();
-        self.mode = Mode::Normal;
+        self.mode = Mode::Insert;
         if cmd.is_empty() {
             return;
         }
@@ -2445,6 +2886,33 @@ impl App {
                 }
             }
             "run" => self.run_current_file(),
+            "runall" => self.run_all_java_files(),
+            "compileall" => self.compile_all_java_files(true),
+            "cp" | "classpath" => {
+                self.java_classpath = rest.to_string();
+                if self.java_classpath.is_empty() {
+                    self.toast("Cleared custom classpath (-cp)", "INFO");
+                } else {
+                    self.toast(&format!("Classpath: {}", self.java_classpath), "SUCCESS");
+                }
+            }
+            "runconfig" => self.show_run_config(),
+            "args" => {
+                self.java_args = rest.to_string();
+                if self.java_args.is_empty() {
+                    self.toast("Cleared program arguments", "INFO");
+                } else {
+                    self.toast(&format!("Program args: {}", self.java_args), "SUCCESS");
+                }
+            }
+            "jvmargs" => {
+                self.jvm_args = rest.to_string();
+                if self.jvm_args.is_empty() {
+                    self.toast("Cleared JVM arguments", "INFO");
+                } else {
+                    self.toast(&format!("JVM args: {}", self.jvm_args), "SUCCESS");
+                }
+            }
             "stop" => self.stop_job(),
             "clear" | "cl" => self.clear_output(),
             "cd" => {
@@ -2938,7 +3406,13 @@ impl App {
             "hover" => self.show_hover(),
             "format" => self.format_current(),
             "build" | "compile" => self.build_workspace(),
+            "compile_all" => self.compile_all_java_files(true),
             "run" => self.run_current_file(),
+            "run_all" => self.run_all_java_files(),
+            "set_cp" => self.prompt_classpath(),
+            "set_args" => self.prompt_java_args(),
+            "set_jvm_args" => self.prompt_jvm_args(),
+            "run_config" => self.show_run_config(),
             "rename" => self.request_rename_symbol(),
             "code_action" => self.request_code_actions(),
             "explorer_new_file" => self.explorer_new_file(),
@@ -3636,18 +4110,31 @@ mod tests {
     #[test]
     fn keyboard_insert_and_visual_copy() {
         let mut app = test_app();
-        handle_key_event(&mut app, key(KeyCode::Char('i')));
+        // Starts directly in Insert mode — no need to press 'i' to type.
+        assert_eq!(app.mode, Mode::Insert);
         for ch in "abc".chars() {
             handle_key_event(&mut app, key(KeyCode::Char(ch)));
         }
-        handle_key_event(&mut app, key(KeyCode::Esc));
         assert_eq!(app.buffer.text(), "abc");
 
-        handle_key_event(&mut app, key(KeyCode::Char('v')));
+        // Esc keeps user in Insert mode while clearing selection.
+        handle_key_event(&mut app, key(KeyCode::Esc));
+        assert_eq!(app.mode, Mode::Insert);
+
+        // Explicit Visual mode still works for selection & copy.
+        app.start_visual();
         handle_key_event(&mut app, key(KeyCode::Left));
         handle_key_event(&mut app, key(KeyCode::Left));
         handle_key_event(&mut app, key(KeyCode::Char('y')));
         assert_eq!(app.clipboard, "bc");
+    }
+
+    #[test]
+    fn split_shell_args_handles_quotes() {
+        assert_eq!(
+            App::split_shell_args("-Xmx512m -Dmsg=\"hello world\" 'arg two'"),
+            vec!["-Xmx512m", "-Dmsg=hello world", "arg two"]
+        );
     }
 
     #[test]

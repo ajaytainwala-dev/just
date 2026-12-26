@@ -30,7 +30,7 @@ public final class DoctorCommand implements Command {
 
   @Override
   public CommandResult execute(String[] args) {
-    System.out.println("Desk doctor");
+    System.out.println("JUST (Java Utility Suite & TUI) doctor");
     System.out.println("===========");
     System.out.println(JavaVersionPolicy.supportMatrixMarkdown());
     System.out.println("Desk runtime: " + System.getProperty("java.version")

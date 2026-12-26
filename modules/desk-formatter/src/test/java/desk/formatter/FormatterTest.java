@@ -146,4 +146,42 @@ class FormatterTest {
     assertEquals(80, cfg.maxLineLength());
     assertEquals("\t", cfg.indentString());
   }
+
+  @Test
+  @DisplayName("preserves spaces for primitive types and contextual keywords")
+  void preservesPrimitiveAndContextualKeywordSpaces() {
+    String source = "class Demo{public static void main(String[] args){double a=3.14;int x=5+3;boolean ok=true;var name=\"hi\";}}";
+    String formatted = formatter.formatString(source);
+    assertTrue(formatted.contains("double a = 3.14;"), formatted);
+    assertTrue(formatted.contains("int x = 5 + 3;"), formatted);
+    assertTrue(formatted.contains("boolean ok = true;"), formatted);
+    assertTrue(formatted.contains("var name = \"hi\";"), formatted);
+    assertTrue(formatted.contains("String[] args"), formatted);
+  }
+
+  @Test
+  @DisplayName("formats for loop header on one line with spaces")
+  void formatsForLoopHeaderOnOneLine() {
+    String source = "class Demo{void run(int n){for(int i=0;i<n;i++){doIt();}}}";
+    String formatted = formatter.formatString(source);
+    assertTrue(formatted.contains("for (int i = 0; i < n; i++) {"), formatted);
+  }
+
+  @Test
+  @DisplayName("preserves line comments and does not swallow next line")
+  void preservesLineComments() {
+    String source = "class Demo {\n    // a comment\n    double a = 1.0;\n}\n";
+    String formatted = formatter.formatString(source);
+    assertTrue(formatted.contains("// a comment\n    double a = 1.0;"), formatted);
+  }
+
+  @Test
+  @DisplayName("formats generics, wildcard imports, and unary operators")
+  void formatsGenericsImportsAndUnaryOps() {
+    String source = "import java.util.*;class Demo{List<String> items=new ArrayList<>();int x=-5;}";
+    String formatted = formatter.formatString(source);
+    assertTrue(formatted.contains("import java.util.*;"), formatted);
+    assertTrue(formatted.contains("List<String> items = new ArrayList<>();"), formatted);
+    assertTrue(formatted.contains("int x = -5;"), formatted);
+  }
 }

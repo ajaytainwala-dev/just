@@ -7,7 +7,8 @@ package desk.cli;
 public final class AppVersion {
 
   public static final String VERSION = "0.1.0";
-  public static final String NAME = "desk";
+  public static final String NAME = "just";
+  public static final String FULL_NAME = "Java Utility Suite & TUI";
 
   private AppVersion() {
     // utility class

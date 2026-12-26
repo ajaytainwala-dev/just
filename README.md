@@ -1,8 +1,9 @@
-# Desk
+# JUST — Java Utility Suite & TUI
 
-A lightweight, cross-platform Java development workbench: terminal UI editor (Rust), intelligent Java tooling, workspace management, formatter, build orchestration, Git helpers, and a small CLI.
+A lightweight, cross-platform Java development workbench: fast terminal UI editor (Rust), accurate Java formatter, multi-file compile/run with custom JVM & program args, intelligent Java tooling, workspace management, build orchestration, Git helpers, and a small CLI.
 
-Website: [https://desk.ajaytainwala.dev](https://desk.ajaytainwala.dev)
+Website: [https://just.ajaytainwala.dev](https://just.ajaytainwala.dev)  
+Created by: [Ajay Tainwala](https://ajaytainwala.dev) (Google)
 
 ## Two modes
 
@@ -67,7 +68,7 @@ Workspaces: [`docs/workspace/WORKSPACE_GUIDE.md`](docs/workspace/WORKSPACE_GUIDE
 Requires **Java 25+** and **Rust stable** (2024 edition).
 
 ```bash
-git clone https://github.com/ajaytainwala-dev/desk.git
+git clone https://github.com/ajaytainwala-dev/just.git
 cd desk
 
 ./mvnw clean verify
@@ -105,18 +106,18 @@ See [`docs/architecture/CURRENT_STATE.md`](docs/architecture/CURRENT_STATE.md) a
 | `desk-tui-*` | Standalone TUI binaries |
 
 ```bash
-curl -fsSL https://github.com/ajaytainwala-dev/desk/releases/latest/download/desk-cli-setup.sh | bash
+curl -fsSL https://github.com/ajaytainwala-dev/just/releases/latest/download/desk-cli-setup.sh | bash
 ```
 
 ```powershell
-irm https://github.com/ajaytainwala-dev/desk/releases/latest/download/desk-cli-setup-windows.ps1 | iex
+irm https://github.com/ajaytainwala-dev/just/releases/latest/download/desk-cli-setup-windows.ps1 | iex
 ```
 
 The CLI setup installs the portable runtime under `~/.local/share/desk` (or `%LOCALAPPDATA%\Desk` on Windows), puts a `desk` wrapper on your PATH, and installs the native `desk-tui` editor beside it. After install, `desk version` and `desk help` should work; bare `desk` launches the TUI.
 
 ## Author
 
-Created by [Ajay Tainwala](https://www.ajaytainwala.dev).
+Created by [Ajay Tainwala](https://ajaytainwala.dev), Software Engineer at Google.
 
 ## Contributing
 

@@ -1,28 +1,43 @@
-# Desk
+# JUST — Java Utility Suite & TUI
 
-> Lightweight Java workbench with a terminal UI editor.
+> Lightweight, cross-platform Java workbench with a Rust terminal UI editor, built-in Java formatter, and CLI toolkit.
 
-Site: https://desk.ajaytainwala.dev/
-Repository: https://github.com/ajaytainwala-dev/desk
-Releases: https://github.com/ajaytainwala-dev/desk/releases/latest
+Full name: Java Utility Suite & TUI (JUST)
+Site: https://just.ajaytainwala.dev/
+Repository: https://github.com/ajaytainwala-dev/just
+Releases: https://github.com/ajaytainwala-dev/just/releases/latest
+Full LLM reference: https://just.ajaytainwala.dev/llms-full.txt
 
 ## What it is
 
-Desk helps you open a Java project in the terminal, edit code in a TUI, then
-format, check, compile, and run — without a heavy IDE.
+JUST (Java Utility Suite & TUI) lets you open a Java project in the terminal,
+edit code in a fast Rust TUI (Ratatui + Crossterm), format Java source code
+accurately, check diagnostics, compile single or multi-file projects, pass
+custom JVM flags and program arguments, and run programs — without a heavy IDE.
+
+## Key Features
+
+- Fast Rust-powered Terminal UI (TUI) editor with multi-tab editing and smooth scrolling
+- Built-in Java source formatter (primitives, contextual keywords, generics, comments, operators)
+- Single-file & multi-file Java compile/run (`F5` / `:runall` / `:compileall`) with automatic `package` detection
+- Custom program arguments (`:args`) and JVM flags (`:jvmargs`)
+- File explorer with create file/folder (`n` / `N` / `:mkdir`), rename, and delete
+- Integrated terminal, output panel, fuzzy file finder (`Ctrl+P`), and command palette
 
 ## Platforms
 
 Windows (GUI installer + CLI setup + portable zip + TUI binary),
 macOS (CLI setup + TUI binary),
-Linux (CLI setup + portable zip + TUI binary).
+Linux (CLI setup + `.deb` / `.rpm` + portable zip + TUI binary).
 
 ## Install
 
-- Website downloads: https://desk.ajaytainwala.dev/#downloads
-- Windows PowerShell: `irm https://github.com/ajaytainwala-dev/desk/releases/latest/download/desk-cli-setup-windows.ps1 | iex`
-- macOS / Linux: `curl -fsSL https://github.com/ajaytainwala-dev/desk/releases/latest/download/desk-cli-setup.sh | bash`
+- Website downloads: https://just.ajaytainwala.dev/#downloads
+- Windows PowerShell: `irm https://github.com/ajaytainwala-dev/just/releases/latest/download/desk-cli-setup-windows.ps1 | iex`
+- macOS / Linux: `curl -fsSL https://github.com/ajaytainwala-dev/just/releases/latest/download/desk-cli-setup.sh | bash`
 
 ## Author
 
-Created by Ajay Tainwala — https://www.ajaytainwala.dev/
+Created by Ajay Tainwala, Software Engineer at Google.
+Website: https://ajaytainwala.dev
+GitHub: https://github.com/ajaytainwala-dev

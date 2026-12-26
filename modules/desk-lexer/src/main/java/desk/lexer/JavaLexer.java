@@ -46,7 +46,7 @@ public final class JavaLexer {
 
   private static final Set<String> TWO_CHAR_OPS = java.util.Set.of(
       "->", "::", ">>", "<<", "&&", "||", "==", "!=", "<=", ">=", "+=", "-=",
-      "*=", "/=", "%=", "&=", "|=", "^=");
+      "*=", "/=", "%=", "&=", "|=", "^=", "++", "--");
 
   private static final Set<Character> OPERATOR_CHARS = java.util.Set.of(
       '+', '-', '*', '/', '%', '&', '|', '^', '!', '~', '<', '>', '=', '?', ':');

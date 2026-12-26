@@ -310,6 +310,36 @@ pub fn default_palette_items() -> Vec<PaletteItem> {
             hint: "F5".into(),
         },
         PaletteItem {
+            id: "run_all".into(),
+            label: "Run Project (all .java files)".into(),
+            hint: ":runall".into(),
+        },
+        PaletteItem {
+            id: "compile_all".into(),
+            label: "Compile All .java Files".into(),
+            hint: ":compileall".into(),
+        },
+        PaletteItem {
+            id: "set_cp".into(),
+            label: "Run: Set Classpath (-cp)…".into(),
+            hint: ":cp".into(),
+        },
+        PaletteItem {
+            id: "set_args".into(),
+            label: "Run: Set Program Arguments…".into(),
+            hint: ":args".into(),
+        },
+        PaletteItem {
+            id: "set_jvm_args".into(),
+            label: "Run: Set JVM Arguments…".into(),
+            hint: ":jvmargs".into(),
+        },
+        PaletteItem {
+            id: "run_config".into(),
+            label: "Run: Show Run Config".into(),
+            hint: ":runconfig".into(),
+        },
+        PaletteItem {
             id: "explorer_new_file".into(),
             label: "Explorer: New File".into(),
             hint: "".into(),

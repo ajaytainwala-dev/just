@@ -28,11 +28,12 @@ public final class CommandRegistry {
   }
 
   public void printHelp(StringBuilder out) {
-    out.append("Usage: desk <command> [arguments]\n\n");
+    out.append("JUST — Java Utility Suite & TUI\n");
+    out.append("Usage: just <command> [arguments]\n\n");
     out.append("Available commands:\n");
     for (Command command : commands.values()) {
       command.printHelp(out);
     }
-    out.append("\nRun 'desk <command> --help' for help on a specific command.\n");
+    out.append("\nRun 'just <command> --help' for help on a specific command.\n");
   }
 }

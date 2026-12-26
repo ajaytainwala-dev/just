@@ -566,7 +566,9 @@ fn render_editor_area(f: &mut Frame, app: &mut App, area: Rect, theme: &Theme, f
     if content_width == 0 {
         return;
     }
-    buffer.ensure_cursor_visible(inner.height as usize, content_width.max(1));
+    if buffer.follow_cursor {
+        buffer.ensure_cursor_visible(inner.height as usize, content_width.max(1));
+    }
     let scroll_top = buffer.scroll_top;
     let scroll_left = buffer.scroll_left;
 
@@ -703,7 +705,10 @@ fn render_editor_area(f: &mut Frame, app: &mut App, area: Rect, theme: &Theme, f
         .take(prefix_width + cursor_col_in_row)
         .map(|c| c.width().unwrap_or(0) as u16)
         .sum();
-    if focused {
+    let cursor_in_viewport = cursor_line >= scroll_top
+        && cursor_line < visible_end
+        && cursor_visual_row < inner.height as usize;
+    if focused && cursor_in_viewport {
         f.set_cursor_position((
             inner.x + display_col.min(inner.width.saturating_sub(1)),
             inner.y + cursor_visual_row as u16,

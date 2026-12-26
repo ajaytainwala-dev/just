@@ -344,6 +344,22 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent) {
                 app.open_search(false);
                 return;
             }
+            KeyCode::Char('n') => {
+                app.explorer_new_file();
+                return;
+            }
+            KeyCode::Char('N') | KeyCode::Char('m') => {
+                app.explorer_new_dir();
+                return;
+            }
+            KeyCode::Char('r') => {
+                app.explorer_rename();
+                return;
+            }
+            KeyCode::Char('d') | KeyCode::Delete => {
+                app.explorer_delete();
+                return;
+            }
             _ => return,
         }
     }
@@ -476,16 +492,17 @@ fn execute_menu_item(app: &mut App, tab: MenuTab, idx: usize) {
     match tab {
         MenuTab::File => match idx {
             0 => app.new_file(None),
-            1 => {
+            1 => app.explorer_new_dir(),
+            2 => {
                 app.explorer_focused = true;
                 app.terminal_focused = false;
             }
-            2 => {
+            3 => {
                 if let Err(e) = app.save_current() {
                     app.toast(&format!("Save failed: {}", e), "ERROR");
                 }
             }
-            3 => {
+            4 => {
                 app.show_command_line = true;
                 let path = app
                     .buffer
@@ -495,8 +512,8 @@ fn execute_menu_item(app: &mut App, tab: MenuTab, idx: usize) {
                     .unwrap_or_default();
                 app.command_line = format!(":w {}", path);
             }
-            4 => app.reload_current_file(),
-            5 => app.running = false,
+            5 => app.reload_current_file(),
+            6 => app.running = false,
             _ => {}
         },
         MenuTab::Edit => match idx {
@@ -526,10 +543,16 @@ fn execute_menu_item(app: &mut App, tab: MenuTab, idx: usize) {
         },
         MenuTab::Run => match idx {
             0 => app.run_current_file(),
-            1 => app.compile_current_file(),
-            2 => app.check_current_java(),
-            3 => app.stop_job(),
-            4 => app.clear_output(),
+            1 => app.run_all_java_files(),
+            2 => app.compile_current_file(),
+            3 => app.compile_all_java_files(true),
+            4 => app.prompt_classpath(),
+            5 => app.prompt_java_args(),
+            6 => app.prompt_jvm_args(),
+            7 => app.show_run_config(),
+            8 => app.check_current_java(),
+            9 => app.stop_job(),
+            10 => app.clear_output(),
             _ => {}
         },
         MenuTab::None => {}
@@ -712,7 +735,9 @@ fn handle_insert_mode(app: &mut App, key: KeyEvent) {
                 app.stop_job();
                 return;
             }
-            app.mode = Mode::Normal;
+            app.explorer_focused = false;
+            app.terminal_focused = false;
+            app.active_menu = MenuTab::None;
             app.buffer.selection = None;
             app.buffer.end_edit_group();
         }
@@ -723,6 +748,8 @@ fn handle_insert_mode(app: &mut App, key: KeyEvent) {
         KeyCode::Down => app.move_down(),
         KeyCode::Left => app.move_left(),
         KeyCode::Right => app.move_right(),
+        KeyCode::PageUp => app.buffer.page_up(10),
+        KeyCode::PageDown => app.buffer.page_down(10),
         KeyCode::Home => {
             app.buffer.move_to_line_start();
             app.update_bracket_match();
@@ -978,7 +1005,24 @@ fn handle_mouse_event(app: &mut App, mouse: MouseEvent) {
             app.mouse_drag_start = None;
         }
         MouseEventKind::ScrollUp => {
-            if app.terminal_focused {
+            let col = mouse.column;
+            let row = mouse.row;
+            let over_rect = |r: Option<ratatui::layout::Rect>| {
+                r.is_some_and(|rect| {
+                    col >= rect.x
+                        && col < rect.x + rect.width
+                        && row >= rect.y
+                        && row < rect.y + rect.height
+                })
+            };
+            if over_rect(app.bottom_panel_rect) {
+                app.terminal_scroll = app.terminal_scroll.saturating_add(3);
+            } else if over_rect(app.explorer_inner_rect) {
+                app.explorer_scroll = app.explorer_scroll.saturating_sub(3);
+                app.explorer_selected = app.explorer_selected.saturating_sub(3);
+            } else if over_rect(app.editor_inner_rect) {
+                app.buffer.scroll_up(3);
+            } else if app.terminal_focused {
                 app.terminal_scroll = app.terminal_scroll.saturating_add(3);
             } else if app.explorer_focused {
                 app.explorer_scroll = app.explorer_scroll.saturating_sub(3);
@@ -988,12 +1032,30 @@ fn handle_mouse_event(app: &mut App, mouse: MouseEvent) {
             }
         }
         MouseEventKind::ScrollDown => {
-            if app.terminal_focused {
+            let col = mouse.column;
+            let row = mouse.row;
+            let over_rect = |r: Option<ratatui::layout::Rect>| {
+                r.is_some_and(|rect| {
+                    col >= rect.x
+                        && col < rect.x + rect.width
+                        && row >= rect.y
+                        && row < rect.y + rect.height
+                })
+            };
+            if over_rect(app.bottom_panel_rect) {
+                app.terminal_scroll = app.terminal_scroll.saturating_sub(3);
+            } else if over_rect(app.explorer_inner_rect) {
+                app.explorer_scroll = app.explorer_scroll.saturating_add(3);
+                for _ in 0..3 {
+                    app.navigate_explorer_down();
+                }
+            } else if over_rect(app.editor_inner_rect) {
+                app.buffer.scroll_down(3);
+            } else if app.terminal_focused {
                 app.terminal_scroll = app.terminal_scroll.saturating_sub(3);
             } else if app.explorer_focused {
                 app.explorer_scroll = app.explorer_scroll.saturating_add(3);
-                app.navigate_explorer_down();
-                for _ in 0..2 {
+                for _ in 0..3 {
                     app.navigate_explorer_down();
                 }
             } else {

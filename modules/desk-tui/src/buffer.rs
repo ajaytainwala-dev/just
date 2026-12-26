@@ -145,6 +145,8 @@ pub struct Buffer {
     pub selection: Option<Selection>,
     pub scroll_top: usize,
     pub scroll_left: usize,
+    /// True when the viewport should follow the cursor; false after manual mouse scroll.
+    pub follow_cursor: bool,
     pub modified: bool,
     /// Disk mtime observed at last load/save — used for external conflict detection.
     pub disk_mtime: Option<SystemTime>,
@@ -183,6 +185,7 @@ impl Buffer {
             selection: None,
             scroll_top: 0,
             scroll_left: 0,
+            follow_cursor: true,
             modified: false,
             disk_mtime: None,
             tab_width: 4,
@@ -252,6 +255,7 @@ impl Buffer {
         self.selection = None;
         self.scroll_top = 0;
         self.scroll_left = 0;
+        self.follow_cursor = true;
         self.undo_stack.clear();
         self.redo_stack.clear();
         self.last_edit = None;
@@ -638,6 +642,7 @@ impl Buffer {
     }
 
     pub fn move_up(&mut self) {
+        self.follow_cursor = true;
         if self.cursor.line > 0 {
             self.cursor.line -= 1;
             self.cursor.col = self.cursor.desired_col.min(self.line_len(self.cursor.line));
@@ -645,6 +650,7 @@ impl Buffer {
     }
 
     pub fn move_down(&mut self) {
+        self.follow_cursor = true;
         if self.cursor.line + 1 < self.lines.len() {
             self.cursor.line += 1;
             self.cursor.col = self.cursor.desired_col.min(self.line_len(self.cursor.line));
@@ -652,6 +658,7 @@ impl Buffer {
     }
 
     pub fn move_left(&mut self) {
+        self.follow_cursor = true;
         self.cursor.desired_col = self.cursor.col;
         if self.cursor.col > 0 {
             self.cursor.col -= 1;
@@ -663,6 +670,7 @@ impl Buffer {
     }
 
     pub fn move_right(&mut self) {
+        self.follow_cursor = true;
         self.cursor.desired_col = self.cursor.col;
         if self.cursor.col < self.line_len(self.cursor.line) {
             self.cursor.col += 1;
@@ -674,6 +682,7 @@ impl Buffer {
     }
 
     pub fn move_word_left(&mut self) {
+        self.follow_cursor = true;
         let line = self.cursor.line;
         if self.cursor.col == 0 {
             if line > 0 {
@@ -696,6 +705,7 @@ impl Buffer {
     }
 
     pub fn move_word_right(&mut self) {
+        self.follow_cursor = true;
         let line = self.cursor.line;
         let chars: Vec<char> = self.lines[line].chars().collect();
         if self.cursor.col >= chars.len() {
@@ -718,11 +728,13 @@ impl Buffer {
     }
 
     pub fn move_to_line_start(&mut self) {
+        self.follow_cursor = true;
         self.cursor.col = 0;
         self.cursor.desired_col = 0;
     }
 
     pub fn move_to_first_non_whitespace(&mut self) {
+        self.follow_cursor = true;
         let col = self
             .lines
             .get(self.cursor.line)
@@ -742,11 +754,13 @@ impl Buffer {
     }
 
     pub fn move_to_line_end(&mut self) {
+        self.follow_cursor = true;
         self.cursor.col = self.line_len(self.cursor.line);
         self.cursor.desired_col = self.cursor.col;
     }
 
     pub fn move_to(&mut self, line: usize, col: usize) {
+        self.follow_cursor = true;
         self.cursor.line = line.min(self.lines.len().saturating_sub(1));
         self.cursor.col = col.min(self.line_len(self.cursor.line));
         self.cursor.desired_col = self.cursor.col;
@@ -797,21 +811,25 @@ impl Buffer {
     }
 
     pub fn scroll_up(&mut self, rows: usize) {
+        self.follow_cursor = false;
         self.scroll_top = self.scroll_top.saturating_sub(rows);
     }
 
     pub fn scroll_down(&mut self, rows: usize) {
+        self.follow_cursor = false;
         let max = self.lines.len().saturating_sub(1);
         self.scroll_top = (self.scroll_top + rows).min(max);
     }
 
     pub fn page_up(&mut self, rows: usize) {
+        self.follow_cursor = true;
         for _ in 0..rows {
             self.move_up();
         }
     }
 
     pub fn page_down(&mut self, rows: usize) {
+        self.follow_cursor = true;
         for _ in 0..rows {
             self.move_down();
         }

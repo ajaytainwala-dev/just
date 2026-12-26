@@ -1,5 +1,5 @@
 /** GitHub repo that hosts Desk release artifacts. */
-export const GITHUB_REPO = "ajaytainwala-dev/desk";
+export const GITHUB_REPO = "ajaytainwala-dev/just";
 export const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
 
 export type PlatformId = "windows" | "macos" | "linux";
