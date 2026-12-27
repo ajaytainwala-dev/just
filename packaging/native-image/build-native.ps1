@@ -30,7 +30,10 @@ if (-not $graalvmHome) {
 
 $nativeImageExe = Join-Path $graalvmHome "bin\native-image.exe"
 if (-not (Test-Path $nativeImageExe)) {
-  # Try without .exe (Linux/macOS)
+  $nativeImageExe = Join-Path $graalvmHome "bin\native-image.cmd"
+}
+if (-not (Test-Path $nativeImageExe)) {
+  # Try without extension (Linux/macOS)
   $nativeImageExe = Join-Path $graalvmHome "bin\native-image"
 }
 if (-not (Test-Path $nativeImageExe)) {

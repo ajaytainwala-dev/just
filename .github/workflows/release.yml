@@ -88,8 +88,8 @@ jobs:
             native-image --version
           elif [ -x "$JAVA_HOME/bin/native-image.exe" ]; then
             "$JAVA_HOME/bin/native-image.exe" --version
-          elif [ -x "$JAVA_HOME/bin/native-image.cmd" ]; then
-            "$JAVA_HOME/bin/native-image.cmd" --version
+          elif [ -f "$JAVA_HOME/bin/native-image.cmd" ]; then
+            cmd.exe //c "$(cygpath -w "$JAVA_HOME/bin/native-image.cmd")" --version
           else
             echo "Error: native-image not found. Ensure GraalVM JDK with native-image component is installed." >&2
             ls -la "$JAVA_HOME/bin" || true
