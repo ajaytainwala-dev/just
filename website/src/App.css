@@ -1165,7 +1165,7 @@
   color: var(--ink-soft);
 }
 
-.creator-card {
+.author-card {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.25rem;
@@ -1176,28 +1176,19 @@
 }
 
 @media (min-width: 720px) {
-  .creator-card {
+  .author-card {
     grid-template-columns: 1fr auto;
     align-items: center;
   }
 }
 
-.creator-card__name {
+.author-card__name {
   margin: 0 0 0.35rem;
   font-size: 1.5rem;
   color: var(--ink);
 }
 
-.creator-card__role {
-  display: inline-block;
-  margin-bottom: 0.65rem;
-  color: var(--teal);
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
-  font-weight: 500;
-}
-
-.creator-card__bio {
+.author-card__bio {
   margin: 0;
   color: var(--ink-soft);
   line-height: 1.65;

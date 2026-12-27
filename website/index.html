@@ -5,18 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>JUST — Java Utility Suite &amp; TUI | Lightweight Java Formatter &amp; Terminal IDE</title>
+    <title>JUST — Java Utility Suite &amp; TUI</title>
     <meta
       name="description"
-      content="JUST (Java Utility Suite &amp; TUI) is a lightweight, open-source Java workbench with a fast Rust terminal UI editor, built-in Java formatter, multi-file compiler/runner, and custom JVM/program args support. Created by Ajay Tainwala."
+      content="JUST (Java Utility Suite &amp; TUI) is a cross-platform Java terminal workbench combining a Rust TUI editor, token-based Java formatter, multi-file compiler/runner, JDK manager, and CLI tools. Author: Ajay Tainwala."
     />
     <meta
       name="keywords"
-      content="JUST, Java Utility Suite &amp; TUI, JUST TUI, Java formatter, Java terminal editor, Java TUI IDE, lightweight Java workbench, Java CLI tool, Ratatui, open source Java tool, Ajay Tainwala"
+      content="JUST, Java Utility Suite &amp; TUI, JUST TUI, Java formatter, Java terminal editor, Java CLI, Ratatui, open source Java tool, Ajay Tainwala"
     />
     <meta name="author" content="Ajay Tainwala" />
-    <meta name="creator" content="Ajay Tainwala" />
-    <meta name="publisher" content="Ajay Tainwala" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://just.ajaytainwala.dev/" />
@@ -31,7 +29,7 @@
     <meta property="og:title" content="JUST — Java Utility Suite &amp; TUI" />
     <meta
       property="og:description"
-      content="Edit Java in the terminal. Fast Rust TUI editor, accurate Java formatter, multi-file compile &amp; run, and CLI tools — created by Ajay Tainwala."
+      content="Cross-platform Java terminal workbench: Rust TUI editor, token-based formatter, multi-file compile &amp; run, JDK switching, and CLI tooling. By Ajay Tainwala."
     />
     <meta property="og:image" content="https://just.ajaytainwala.dev/og.svg" />
     <meta property="og:image:alt" content="JUST — Java Utility Suite &amp; TUI by Ajay Tainwala" />
@@ -40,7 +38,7 @@
     <meta name="twitter:title" content="JUST — Java Utility Suite &amp; TUI" />
     <meta
       name="twitter:description"
-      content="Lightweight Java Utility Suite &amp; TUI editor: format, check, compile, and run Java right from your terminal. Built by Ajay Tainwala."
+      content="Cross-platform Java terminal workbench: Rust TUI editor, formatter, multi-file compile &amp; run, and CLI tools. By Ajay Tainwala."
     />
     <meta name="twitter:image" content="https://just.ajaytainwala.dev/og.svg" />
     <meta name="twitter:image:alt" content="JUST — Java Utility Suite &amp; TUI by Ajay Tainwala" />
@@ -67,7 +65,7 @@
             "url": "https://just.ajaytainwala.dev/",
             "name": "JUST",
             "alternateName": "Java Utility Suite & TUI",
-            "description": "JUST (Java Utility Suite & TUI) is a lightweight Java workbench with a terminal UI editor and Java formatter.",
+            "description": "JUST (Java Utility Suite & TUI) is a cross-platform Java terminal workbench combining a Rust TUI editor, formatter, and CLI tools.",
             "inLanguage": "en",
             "author": { "@id": "https://ajaytainwala.dev/#person" },
             "publisher": { "@id": "https://ajaytainwala.dev/#person" },
@@ -77,9 +75,9 @@
             "@type": "SoftwareApplication",
             "@id": "https://just.ajaytainwala.dev/#software",
             "name": "JUST",
-            "alternateName": ["Java Utility Suite & TUI", "JUST TUI", "JUST Java Workbench"],
+            "alternateName": ["Java Utility Suite & TUI", "JUST TUI"],
             "applicationCategory": "DeveloperApplication",
-            "applicationSubCategory": "Code Editor / Java Formatter / TUI IDE",
+            "applicationSubCategory": "Code Editor / Java Formatter / CLI Toolkit",
             "operatingSystem": "Windows, macOS, Linux",
             "url": "https://just.ajaytainwala.dev/",
             "downloadUrl": "https://github.com/ajaytainwala-dev/just/releases/latest",
@@ -87,19 +85,18 @@
             "license": "https://opensource.org/licenses/MIT",
             "isAccessibleForFree": true,
             "programmingLanguage": ["Java", "Rust"],
-            "description": "JUST (Java Utility Suite & TUI) is a lightweight, cross-platform Java workbench with a fast Rust terminal UI editor and CLI tools to format, check, compile, and run single- or multi-file Java projects with custom JVM and program arguments.",
+            "description": "JUST (Java Utility Suite & TUI) is a cross-platform Java terminal workbench pairing a Rust TUI editor with a Java CLI for formatting, diagnostics, multi-file compilation, JDK switching, build orchestration, and JDI/JDWP debugging.",
             "featureList": [
-              "Fast Rust-powered Terminal UI (TUI) editor built with Ratatui",
-              "Built-in Java source formatter with full keyword, primitive, generic, and comment support",
-              "Single-file and multi-file Java compilation and execution with package detection",
-              "Custom JVM flags (:jvmargs) and program arguments (:args) support",
-              "File explorer with folder creation, rename, delete, and fuzzy file search",
-              "Integrated terminal and live program output panel",
-              "Cross-platform CLI for formatting, diagnostics, builds, Git, and JDK management"
+              "Multi-tab Rust Terminal UI (TUI) editor built with Ratatui and Crossterm",
+              "Token-based Java source formatter covering keywords, primitives, generics, annotations, and comments",
+              "Single-file and multi-file Java compilation with package detection and lib/ JAR discovery",
+              "Custom classpath (-cp), JVM flags (:jvmargs), and program arguments (:args)",
+              "Per-workspace JDK discovery and pinning plus Maven, Gradle, and javac build orchestration",
+              "javac diagnostics, optional JDT LS integration, and JDI/JDWP CLI debugging",
+              "File explorer, integrated terminal, output panel, fuzzy file search, and Git helpers"
             ],
             "codeRepository": "https://github.com/ajaytainwala-dev/just",
             "author": { "@id": "https://ajaytainwala.dev/#person" },
-            "creator": { "@id": "https://ajaytainwala.dev/#person" },
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
           },
           {
@@ -121,23 +118,23 @@
                 "name": "What is JUST?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "JUST stands for Java Utility Suite & TUI. It is a lightweight, cross-platform Java workbench with a fast Rust terminal UI editor, built-in Java formatter, and CLI tools to format, check, compile, and run Java projects without a heavy IDE."
+                  "text": "JUST (Java Utility Suite & TUI) is a cross-platform Java toolchain that pairs a Rust terminal editor with a Java CLI for formatting, diagnostics, multi-file compilation, builds, JDK switching, and basic debugging."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Who created JUST?",
+                "name": "Who is the author?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "JUST (Java Utility Suite & TUI) was created by Ajay Tainwala. You can learn more about him at https://ajaytainwala.dev."
+                  "text": "JUST is written and maintained by Ajay Tainwala (https://ajaytainwala.dev)."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Is JUST free and open source?",
+                "name": "Which Java versions are supported?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. JUST is MIT-licensed open source software. All binaries, installers, and source code are free to use, share, and contribute to."
+                  "text": "Java 25 LTS is the primary build baseline, with compatibility targets for Java 26 and 27. Workspaces can pin their own JDK with just java use <version> without altering system JAVA_HOME."
                 }
               },
               {
@@ -145,15 +142,15 @@
                 "name": "Which platforms does JUST support?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "JUST supports Windows, macOS, and Linux via a Windows GUI installer, Linux .deb and .rpm packages, CLI setup scripts, portable zips, and standalone Rust TUI binaries."
+                  "text": "Windows, macOS, and Linux via a Windows installer, Linux .deb and .rpm packages, CLI setup scripts, portable jlink zips, native binaries, and standalone Rust TUI binaries."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Can JUST run multi-file Java projects and custom JVM arguments?",
+                "name": "How do multi-file projects and external JARs work?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. JUST compiles and runs multi-file Java projects with automatic package detection (F5 or :runall) and supports custom program arguments (:args) and JVM flags (:jvmargs)."
+                  "text": "JAR files inside a lib/ folder are added to the classpath automatically. For other locations, use :cp <paths> in the TUI or pass -cp <paths> to just compile and just run."
                 }
               }
             ]
@@ -168,13 +165,12 @@
       <article>
         <h1>JUST — Java Utility Suite &amp; TUI</h1>
         <p>
-          JUST (Java Utility Suite &amp; TUI) is a lightweight Java workbench
-          with a terminal UI editor and Java formatter. Format, check, compile,
-          and run single- or multi-file Java projects from the terminal —
-          without a heavy IDE.
+          Cross-platform Java terminal workbench combining a Rust TUI editor,
+          token-based Java formatter, multi-file compiler/runner, JDK manager,
+          and CLI tools.
         </p>
         <p>
-          Created by <a href="https://ajaytainwala.dev">Ajay Tainwala</a>.
+          By <a href="https://ajaytainwala.dev">Ajay Tainwala</a>.
         </p>
         <p>
           Download:

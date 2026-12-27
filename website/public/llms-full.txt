@@ -1,45 +1,49 @@
-# JUST — Java Utility Suite & TUI (Full Reference for LLMs & Search)
+# JUST — Java Utility Suite & TUI (Reference)
 
-JUST stands for **Java Utility Suite & TUI**. It is a free, open-source (MIT License),
-cross-platform Java development workbench combining a fast Rust terminal UI editor
-(built with Ratatui and Crossterm) with a Java CLI toolkit.
+JUST (Java Utility Suite & TUI) is an MIT-licensed, cross-platform Java
+terminal workbench combining a Rust TUI editor (Ratatui + Crossterm) with a
+Java CLI toolkit.
 
-- Official Website: https://just.ajaytainwala.dev/
-- Creator: Ajay Tainwala — https://ajaytainwala.dev
-- Source Repository: https://github.com/ajaytainwala-dev/just
-- Latest Releases: https://github.com/ajaytainwala-dev/just/releases/latest
+- Website: https://just.ajaytainwala.dev/
+- Author: Ajay Tainwala — https://ajaytainwala.dev
+- Repository: https://github.com/ajaytainwala-dev/just
+- Releases: https://github.com/ajaytainwala-dev/just/releases/latest
 - License: MIT
 
-## Core Capabilities
+## Features
 
-1. **Terminal UI Editor (TUI)**
-   - Multi-tab editing with instant typing mode and standard `Ctrl+S`/`Ctrl+F`/`Ctrl+Z`/`Ctrl+C`/`Ctrl+V` bindings.
-   - Smooth independent mouse-wheel scrolling across editor, explorer, and terminal/output panes.
-   - Built-in file explorer with folder creation (`n` new file, `N`/`m` new folder, `r` rename, `d`/`Delete` delete, plus `:mkdir <name>`).
-   - Syntax highlighting, bracket matching, find & replace, fuzzy file finder, and document outline.
+1. **Terminal Editor (Rust TUI)**
+   - Multi-tab editing with direct input and standard `Ctrl+S`/`Ctrl+F`/`Ctrl+H`/`Ctrl+Z`/`Ctrl+Y`/`Ctrl+C`/`Ctrl+V` bindings.
+   - Independent mouse-wheel scrolling across the editor, file explorer, and terminal/output panes.
+   - Built-in file explorer (`n` new file, `N`/`m` new folder, `r` rename, `d`/`Delete` delete, plus `:mkdir <name>`).
+   - Syntax highlighting, bracket matching, fuzzy file finder (`Ctrl+P`), and search across files (`Ctrl+Shift+F`).
 
 2. **Java Formatter**
-   - Token-based Java source formatter handling keywords, primitive types (`int`, `double`, `boolean`, etc.), contextual keywords (`var`, `record`, `sealed`), generics, wildcard imports, unary/binary operators, `for` loop headers, line comments, block comments, and annotations.
-   - Accessible via `F9`, `Shift+Alt+F`, the Edit menu, or `just fmt <file>`.
+   - Token-based formatter handling primitives, contextual keywords (`var`, `record`, `sealed`), generics, wildcard imports, `for` headers, operators, annotations, and line/block comments.
+   - Available via `F9`, `Shift+Alt+F`, or `just fmt [--check] <file>`.
 
-3. **Multi-File Compile & Run + Custom Arguments**
-   - Pressing `F5` compiles all `.java` files in the current file's directory together and automatically detects `package` declarations.
-   - `:runall` / `Run Project (all .java)` compiles all `.java` files recursively across the workspace into `desk-out` and executes the active main class.
-   - `:compileall` compiles all `.java` files across the workspace.
-   - `:args <program arguments>` passes quoted or unquoted program arguments to `main(String[] args)`.
-   - `:jvmargs <jvm flags>` passes custom JVM flags (e.g. `-Xmx512m -ea -Denv=dev`).
+3. **Multi-File Compile, Run & Classpath**
+   - `F5` compiles all `.java` files in the active directory with automatic `package` detection and runs the main class.
+   - `:runall` / `:compileall` compile `.java` files recursively across the workspace into `desk-out`.
+   - Automatically discovers JAR files in `lib/`.
+   - Supports `:cp <paths>`, `:jvmargs <flags>`, `:args <args>`, and `:runconfig` in the TUI, plus `-cp`, `-d`, and `--jvm-args` on the CLI.
 
-4. **CLI Tooling**
-   - `just` commands for formatting (`fmt`), syntax/compile checks (`check`), single- and multi-file builds (`compile`, `build`), test running (`test`), JDK discovery/switching (`java list`, `java use 25`), Git helpers (`git status`, `diff`, `commit`), and JDI/JDWP CLI debugging (`debug run`).
+4. **JDK Management, Build Tools & Diagnostics**
+   - Java 25 LTS primary baseline with Java 26 and 27 compatibility targets.
+   - `just java list | detect | current | use <ver> | doctor` pins JDK versions per workspace without altering system `JAVA_HOME`.
+   - `just build`, `just test`, and `just clean` delegate to Maven, Gradle, or `javac`.
+   - `just check` and `F10` run `javac` diagnostics; `just lsp` integrates with JDT LS (with `javac` fallback for `diagnose`).
+   - `just debug run --main <Class> --bp <line>` runs a JDI/JDWP CLI debugger.
+   - `just git` provides workspace Git helpers and `just doctor` checks environment health.
 
 ## Supported Platforms
 
-- **Windows**: GUI setup installer, PowerShell CLI setup script, portable zip, standalone TUI binary
-- **macOS**: Shell CLI setup script, standalone TUI binary
-- **Linux**: Shell CLI setup script, `.deb`, `.rpm`, portable zip, standalone TUI binary
+- **Windows**: GUI installer (`JUST-Setup-*.exe`), PowerShell CLI setup, portable `jlink` zip, standalone TUI binary
+- **macOS**: shell CLI setup, portable `jlink` zip, native binary, standalone TUI binary
+- **Linux**: shell CLI setup, `.deb`, `.rpm`, portable `jlink` zip, native binary, standalone TUI binary
 
-## About the Author
+## Author
 
-JUST (Java Utility Suite & TUI) was created by **Ajay Tainwala**.
-- Portfolio & Website: https://ajaytainwala.dev
+Written and maintained by **Ajay Tainwala**.
+- Website: https://ajaytainwala.dev
 - GitHub: https://github.com/ajaytainwala-dev
