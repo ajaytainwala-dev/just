@@ -303,12 +303,9 @@ jobs:
       - name: Build GUI installer
         shell: pwsh
         run: |
-          $tui = Get-ChildItem dist/tui -File | Select-Object -First 1
-          if (-not $tui) { throw "Windows TUI binary missing" }
           ./packaging/installers/build-windows-installer.ps1 `
             -Version "${{ needs.validate.outputs.version }}" `
             -PortableDir "dist/desk-portable" `
-            -NativeExe $tui.FullName `
             -OutDir "dist"
       - name: Upload Windows installers
         uses: actions/upload-artifact@v4
@@ -409,10 +406,7 @@ jobs:
           mkdir -p dist/cli-setup
           cp packaging/installers/desk-cli-setup.sh dist/cli-setup/just-cli-setup.sh
           cp packaging/installers/desk-cli-setup-windows.ps1 dist/cli-setup/just-cli-setup-windows.ps1
-          # Compatibility aliases for existing links
-          cp packaging/installers/desk-cli-setup.sh dist/cli-setup/desk-cli-setup.sh
-          cp packaging/installers/desk-cli-setup-windows.ps1 dist/cli-setup/desk-cli-setup-windows.ps1
-          chmod +x dist/cli-setup/just-cli-setup.sh dist/cli-setup/desk-cli-setup.sh
+          chmod +x dist/cli-setup/just-cli-setup.sh
       - name: Upload CLI setup scripts
         uses: actions/upload-artifact@v4
         with:

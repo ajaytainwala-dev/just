@@ -43,18 +43,11 @@ if ($NativeExe -and (Test-Path $NativeExe)) {
   Copy-Item $NativeExe (Join-Path $inputDir "desk.exe") -Force
   Write-Host "Staged native exe from $NativeExe"
 } else {
-  # Prefer TUI binary named desk.exe if present in cwd artifacts
-  $candidates = @(
-    "modules\desk-tui\target\release\desk.exe",
-    "dist\native\desk.exe"
-  )
-  foreach ($c in $candidates) {
-    $full = Join-Path $RepoRoot $c
-    if (Test-Path $full) {
-      Copy-Item $full (Join-Path $inputDir "desk.exe") -Force
-      Write-Host "Staged $full"
-      break
-    }
+  # Only stage a GraalVM native CLI binary as desk.exe (never the TUI binary).
+  $nativeCandidate = Join-Path $RepoRoot "dist\native\desk.exe"
+  if (Test-Path $nativeCandidate) {
+    Copy-Item $nativeCandidate (Join-Path $inputDir "desk.exe") -Force
+    Write-Host "Staged $nativeCandidate"
   }
 }
 
@@ -68,16 +61,16 @@ New-Item -ItemType Directory -Force -Path $binDir | Out-Null
 $cmdContent = @"
 @echo off
 setlocal
-if exist "%~dp0..\desk.exe" (
-  "%~dp0..\desk.exe" %*
-  exit /b %ERRORLEVEL%
-)
 if exist "%~dp0..\portable\bin\just.cmd" (
   "%~dp0..\portable\bin\just.cmd" %*
   exit /b %ERRORLEVEL%
 )
 if exist "%~dp0..\portable\bin\desk.cmd" (
   "%~dp0..\portable\bin\desk.cmd" %*
+  exit /b %ERRORLEVEL%
+)
+if exist "%~dp0..\desk.exe" (
+  "%~dp0..\desk.exe" %*
   exit /b %ERRORLEVEL%
 )
 echo JUST is not installed correctly.
