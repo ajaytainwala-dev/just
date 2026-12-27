@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T20:16:45.079Z",
+  "updatedAt": "2026-12-27T17:39:45.724Z",
   "tag": "v1.0.0",
   "name": "JUST v1.0.0",
   "publishedAt": "2026-12-26T20:16:30Z",
@@ -28,7 +28,7 @@
     {
       "name": "just-1.0.0-linux-amd64.deb",
       "url": "https://github.com/ajaytainwala-dev/just/releases/download/v1.0.0/just-1.0.0-linux-amd64.deb",
-      "size": 43651614
+      "size": 43652026
     },
     {
       "name": "just-1.0.0-linux-amd64.deb.sha256",
@@ -38,7 +38,7 @@
     {
       "name": "just-1.0.0-linux-x86_64.rpm",
       "url": "https://github.com/ajaytainwala-dev/just/releases/download/v1.0.0/just-1.0.0-linux-x86_64.rpm",
-      "size": 43705048
+      "size": 43705057
     },
     {
       "name": "just-1.0.0-linux-x86_64.rpm.sha256",
@@ -88,7 +88,7 @@
     {
       "name": "just-portable-linux.zip",
       "url": "https://github.com/ajaytainwala-dev/just/releases/download/v1.0.0/just-portable-linux.zip",
-      "size": 43904806
+      "size": 43904832
     },
     {
       "name": "just-portable-linux.zip.sha256",
@@ -108,7 +108,7 @@
     {
       "name": "just-portable-windows.zip",
       "url": "https://github.com/ajaytainwala-dev/just/releases/download/v1.0.0/just-portable-windows.zip",
-      "size": 40562891
+      "size": 40562905
     },
     {
       "name": "just-portable-windows.zip.sha256",
@@ -118,7 +118,7 @@
     {
       "name": "JUST-Setup-1.0.0.exe",
       "url": "https://github.com/ajaytainwala-dev/just/releases/download/v1.0.0/JUST-Setup-1.0.0.exe",
-      "size": 36555175
+      "size": 36552596
     },
     {
       "name": "JUST-Setup-1.0.0.exe.sha256",
@@ -161,7 +161,7 @@
       "windows-gui": {
         "name": "JUST-Setup-1.0.0.exe",
         "url": "https://github.com/ajaytainwala-dev/just/releases/download/v1.0.0/JUST-Setup-1.0.0.exe",
-        "size": 36555175
+        "size": 36552596
       },
       "windows-cli": {
         "name": "just-cli-setup-windows.ps1",
@@ -171,7 +171,7 @@
       "portable-zip": {
         "name": "just-portable-windows.zip",
         "url": "https://github.com/ajaytainwala-dev/just/releases/download/v1.0.0/just-portable-windows.zip",
-        "size": 40562891
+        "size": 40562905
       },
       "tui": {
         "name": "just-tui-windows.exe",
@@ -210,17 +210,17 @@
       "linux-deb": {
         "name": "just-1.0.0-linux-amd64.deb",
         "url": "https://github.com/ajaytainwala-dev/just/releases/download/v1.0.0/just-1.0.0-linux-amd64.deb",
-        "size": 43651614
+        "size": 43652026
       },
       "linux-rpm": {
         "name": "just-1.0.0-linux-x86_64.rpm",
         "url": "https://github.com/ajaytainwala-dev/just/releases/download/v1.0.0/just-1.0.0-linux-x86_64.rpm",
-        "size": 43705048
+        "size": 43705057
       },
       "portable-zip": {
         "name": "just-portable-linux.zip",
         "url": "https://github.com/ajaytainwala-dev/just/releases/download/v1.0.0/just-portable-linux.zip",
-        "size": 43904806
+        "size": 43904832
       },
       "native": {
         "name": "just-native-linux",
